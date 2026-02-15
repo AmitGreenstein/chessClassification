@@ -1,0 +1,274 @@
+import { useState, useEffect } from "react";
+import "../cssComponents/chessBoardCss.css";
+
+function ChessBoard() {
+  const [board, setBoard] = useState<string[][]>(
+    Array.from({ length: 8 }, () => Array(8).fill("")),
+  );
+  const [selectedSquares, setSelectedSquares] = useState<number[][]>([]);
+  const [arrowSquares, setArrowSquares] = useState<number[][]>([]); // [startingSquare, endingSquare] where each square is [row, column]
+  const [arrows, setArrows] = useState<number[][][]>([]); // array of arrows where each arrow is [startingSquare, endingSquare] and each square is [row, column]
+
+  const reStartBoard = () => {
+    let pieceOrder = ["r", "n", "b", "q", "k", "b", "n", "r"];
+    let boardCopy = [...board];
+    for (let i = 0; i < 8; i++) {
+      boardCopy[0][i] = "b" + pieceOrder[i];
+      boardCopy[1][i] = "bp";
+      boardCopy[7][i] = "w" + pieceOrder[i];
+      boardCopy[6][i] = "wp";
+    }
+    setBoard(boardCopy);
+  };
+
+  const handleCellClick = (rowIndex: number, cellIndex: number) => {
+    if (!containSelectedSquares(rowIndex, cellIndex)) {
+      setSelectedSquares([...selectedSquares, [rowIndex, cellIndex]]);
+    } else {
+      removeSelectedSquares(rowIndex, cellIndex);
+    }
+  };
+
+  const containSelectedSquares = (row: number, column: number) => {
+    for (let i = 0; i < selectedSquares.length; i++) {
+      if (selectedSquares[i][0] === row && selectedSquares[i][1] === column)
+        return true;
+    }
+    return false;
+  };
+
+  const containArrowSquares = (arrow: number[][]) => {
+    for (let i = 0; i < arrows.length; i++) {
+      if (
+        arrows[i][0][0] === arrow[0][0] &&
+        arrows[i][0][1] === arrow[0][1] &&
+        arrows[i][1][0] === arrow[1][0] &&
+        arrows[i][1][1] === arrow[1][1]
+      )
+        return true;
+    }
+    return false;
+  };
+
+  const removeSelectedSquares = (row: number, column: number) => {
+    let newSelectedSquares = [];
+    for (let i = 0; i < selectedSquares.length; i++) {
+      if (selectedSquares[i][0] !== row || selectedSquares[i][1] !== column) {
+        newSelectedSquares.push(selectedSquares[i]);
+      }
+    }
+    setSelectedSquares(newSelectedSquares);
+  };
+
+  const handleOnMouseDown = (
+    e: React.MouseEvent,
+    rowIndex: number,
+    cellIndex: number,
+  ) => {
+    if (e.button === 2) {
+      let tempArrowSquares = [rowIndex, cellIndex];
+      setArrowSquares([tempArrowSquares]);
+    }
+    if (e.button === 0) {
+      setSelectedSquares([]);
+      setArrowSquares([]);
+      setArrows([]);
+
+      const canvas = document.getElementById(
+        "chessCanvas",
+      ) as HTMLCanvasElement;
+      const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  };
+
+  const handleOnMouseUp = (
+    e: React.MouseEvent,
+    rowIndex: number,
+    cellIndex: number,
+  ) => {
+    if (e.button === 2) {
+      if (arrowSquares[0][0] === rowIndex && arrowSquares[0][1] === cellIndex) {
+        setArrowSquares([]);
+        handleCellClick(rowIndex, cellIndex);
+      } else {
+        let tempArrowSquares = [rowIndex, cellIndex];
+        setArrowSquares([...arrowSquares, tempArrowSquares]);
+      }
+    }
+  };
+
+  const getPositionFromSquare = (rowIndex: number, cellIndex: number) => {
+    return [50 + cellIndex * 100, 50 + rowIndex * 100];
+  };
+
+  const getArrowSize = (arrow: number[][]) => {
+    return Math.sqrt(
+      Math.pow(arrow[0][0] - arrow[1][0], 2) +
+        Math.pow(arrow[0][1] - arrow[1][1], 2),
+    );
+  };
+
+  useEffect(() => {
+    reStartBoard();
+  }, []);
+
+  useEffect(() => {
+    if (arrowSquares.length === 2) {
+      if (!containArrowSquares([...arrowSquares])) {
+        let startingSquarePos = getPositionFromSquare(
+          arrowSquares[0][0],
+          arrowSquares[0][1],
+        );
+        let endingSquarePos = getPositionFromSquare(
+          arrowSquares[1][0],
+          arrowSquares[1][1],
+        );
+
+        // looks for "knight move" arrow
+        if (getArrowSize(arrowSquares) === Math.sqrt(5)) {
+          // looks for the arrow that goes 2 squares
+          if (
+            Math.abs(arrowSquares[0][0] - arrowSquares[1][0]) >=
+            Math.abs(arrowSquares[0][1] - arrowSquares[1][1])
+          ) {
+            // vertical "knight move" arrow
+            let middleSquarePos = getPositionFromSquare(
+              arrowSquares[1][0],
+              arrowSquares[0][1],
+            );
+
+            const canvas = document.getElementById(
+              "chessCanvas",
+            ) as HTMLCanvasElement;
+            const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
+            ctx.beginPath();
+            ctx.moveTo(startingSquarePos[0], startingSquarePos[1]);
+            ctx.lineTo(middleSquarePos[0], middleSquarePos[1]);
+            ctx.lineTo(endingSquarePos[0], endingSquarePos[1]);
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = "rgb(249 186 63 / 90%)";
+            ctx.stroke();
+          } else {
+            // horizontal "knight move" arrow
+            let middleSquarePos = getPositionFromSquare(
+              arrowSquares[0][0],
+              arrowSquares[1][1],
+            );
+
+            const canvas = document.getElementById(
+              "chessCanvas",
+            ) as HTMLCanvasElement;
+            const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
+            ctx.beginPath();
+            ctx.moveTo(startingSquarePos[0], startingSquarePos[1]);
+            ctx.lineTo(middleSquarePos[0], middleSquarePos[1]);
+            ctx.lineTo(endingSquarePos[0], endingSquarePos[1]);
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = "rgb(249 186 63 / 90%)";
+            ctx.stroke();
+          }
+        } else {
+          //regular arrow
+          const canvas = document.getElementById(
+            "chessCanvas",
+          ) as HTMLCanvasElement;
+          const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
+
+          ctx.beginPath();
+          ctx.moveTo(startingSquarePos[0], startingSquarePos[1]);
+          ctx.lineTo(endingSquarePos[0], endingSquarePos[1]);
+          ctx.lineWidth = 20;
+          ctx.strokeStyle = "rgb(249 186 63 / 90%)";
+          ctx.stroke();
+        }
+
+        if (!containArrowSquares([...arrowSquares])) {
+          setArrows([...arrows, [...arrowSquares]]);
+        }
+      }
+    }
+  }, [arrowSquares]);
+
+  return (
+    <>
+      <div className="chessBoardContainer">
+        <div className="board">
+          {board.map((row, rowIndex) => (
+            <div key={rowIndex} className="row">
+              {row.map((cell, cellIndex) => (
+                <div
+                  key={cellIndex}
+                  className={
+                    (cellIndex + rowIndex) % 2 === 0 &&
+                    containSelectedSquares(rowIndex, cellIndex)
+                      ? "wSelectedCell cell"
+                      : (cellIndex + rowIndex) % 2 === 0 &&
+                          !containSelectedSquares(rowIndex, cellIndex)
+                        ? "whiteCell cell"
+                        : (cellIndex + rowIndex) % 2 !== 0 &&
+                            containSelectedSquares(rowIndex, cellIndex)
+                          ? "bSelectedCell cell"
+                          : "blackCell cell"
+                  }
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                  }}
+                  onMouseDown={(e) => handleOnMouseDown(e, rowIndex, cellIndex)}
+                  onMouseUp={(e) => {
+                    handleOnMouseUp(e, rowIndex, cellIndex);
+                  }}
+                >
+                  {rowIndex === 7 && (
+                    <div
+                      className={
+                        (cellIndex + 97) % 2 === 0
+                          ? "columnLetter wColumnLetter"
+                          : "columnLetter bColumnLetter"
+                      }
+                    >
+                      {String.fromCharCode(cellIndex + 97)}
+                    </div>
+                  )}
+
+                  {cellIndex === 0 && (
+                    <div
+                      className={
+                        rowIndex % 2 === 0
+                          ? "rowNumber wRowNumber"
+                          : "rowNumber bRowNumber"
+                      }
+                    >
+                      {8 - rowIndex}
+                    </div>
+                  )}
+
+                  {cell !== "" && <div className={"cell " + cell}></div>}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        <canvas
+          className="canvas"
+          id="chessCanvas"
+          height="800"
+          width="800"
+        ></canvas>
+      </div>
+      <div>
+        {arrowSquares.length > 0
+          ? arrowSquares.map((square, index) => (
+              <div key={index}>
+                {square[0].toString()}, {square[1].toString()}
+              </div>
+            ))
+          : "No arrows selected"}
+      </div>
+      <div>{arrows.length}</div>
+    </>
+  );
+}
+
+export default ChessBoard;
