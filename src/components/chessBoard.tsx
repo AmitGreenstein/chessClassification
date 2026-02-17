@@ -109,6 +109,47 @@ function ChessBoard() {
     );
   };
 
+  const drawTriangle = (
+    ctx: CanvasRenderingContext2D,
+    fromx: number,
+    fromy: number,
+    tox: number,
+    toy: number,
+    r: number,
+  ) => {
+    let x_center = tox;
+    let y_center = toy;
+
+    let angle;
+    let x;
+    let y;
+
+    ctx.beginPath();
+
+    angle = Math.atan2(toy - fromy, tox - fromx);
+    x = r * Math.cos(angle) + x_center;
+    y = r * Math.sin(angle) + y_center;
+
+    ctx.moveTo(x, y);
+
+    angle += (1 / 3) * (2 * Math.PI);
+    x = r * Math.cos(angle) + x_center;
+    y = r * Math.sin(angle) + y_center;
+
+    ctx.lineTo(x, y);
+
+    angle += (1 / 3) * (2 * Math.PI);
+    x = r * Math.cos(angle) + x_center;
+    y = r * Math.sin(angle) + y_center;
+
+    ctx.lineTo(x, y);
+
+    ctx.closePath();
+
+    ctx.fillStyle = "rgb(249 186 63 / 90%)";
+    ctx.fill();
+  };
+
   useEffect(() => {
     reStartBoard();
   }, []);
@@ -146,9 +187,17 @@ function ChessBoard() {
             ctx.moveTo(startingSquarePos[0], startingSquarePos[1]);
             ctx.lineTo(middleSquarePos[0], middleSquarePos[1]);
             ctx.lineTo(endingSquarePos[0], endingSquarePos[1]);
-            ctx.lineWidth = 10;
+            ctx.lineWidth = 20;
             ctx.strokeStyle = "rgb(249 186 63 / 90%)";
             ctx.stroke();
+            drawTriangle(
+              ctx,
+              middleSquarePos[0],
+              middleSquarePos[1],
+              endingSquarePos[0],
+              endingSquarePos[1],
+              25,
+            );
           } else {
             // horizontal "knight move" arrow
             let middleSquarePos = getPositionFromSquare(
@@ -164,9 +213,17 @@ function ChessBoard() {
             ctx.moveTo(startingSquarePos[0], startingSquarePos[1]);
             ctx.lineTo(middleSquarePos[0], middleSquarePos[1]);
             ctx.lineTo(endingSquarePos[0], endingSquarePos[1]);
-            ctx.lineWidth = 10;
+            ctx.lineWidth = 20;
             ctx.strokeStyle = "rgb(249 186 63 / 90%)";
             ctx.stroke();
+            drawTriangle(
+              ctx,
+              middleSquarePos[0],
+              middleSquarePos[1],
+              endingSquarePos[0],
+              endingSquarePos[1],
+              25,
+            );
           }
         } else {
           //regular arrow
@@ -181,6 +238,14 @@ function ChessBoard() {
           ctx.lineWidth = 20;
           ctx.strokeStyle = "rgb(249 186 63 / 90%)";
           ctx.stroke();
+          drawTriangle(
+            ctx,
+            startingSquarePos[0],
+            startingSquarePos[1],
+            endingSquarePos[0],
+            endingSquarePos[1],
+            25,
+          );
         }
 
         if (!containArrowSquares([...arrowSquares])) {
