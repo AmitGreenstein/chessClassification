@@ -98,6 +98,7 @@ function ChessBoard() {
     }
   };
 
+  // retunrs [x, y] of the middle of the square
   const getPositionFromSquare = (rowIndex: number, cellIndex: number) => {
     return [50 + cellIndex * 100, 50 + rowIndex * 100];
   };
@@ -150,6 +151,42 @@ function ChessBoard() {
     ctx.fill();
   };
 
+  // gets the position of the point in the line so that the triangle drawn can end at the middle of the square returns [x, y]
+  const getPosOfTrianglePoint = (
+    startingPoint: number[],
+    endingPoint: number[],
+    triangleSize: number,
+  ) => {
+    let x1 = endingPoint[0];
+    let y1 = endingPoint[1];
+    let x2 = startingPoint[0];
+    let y2 = startingPoint[1];
+
+    let angle = Math.atan(Math.abs(y2 - y1) / Math.abs(x2 - x1));
+
+    if (y1 > y2) {
+      let y = y1 - triangleSize * Math.sin(angle);
+      if (x1 > x2) {
+        let x = x1 - triangleSize * Math.cos(angle);
+        return [x, y];
+      } else {
+        let x = x1 + triangleSize * Math.cos(angle);
+        return [x, y];
+      }
+    } else {
+      let y = y1 + triangleSize * Math.sin(angle);
+      if (x1 > x2) {
+        let x = x1 - triangleSize * Math.cos(angle);
+        return [x, y];
+      } else {
+        let x = x1 + triangleSize * Math.cos(angle);
+        return [x, y];
+      }
+    }
+
+    return [x1, y1];
+  };
+
   useEffect(() => {
     reStartBoard();
   }, []);
@@ -178,7 +215,16 @@ function ChessBoard() {
               arrowSquares[1][0],
               arrowSquares[0][1],
             );
-
+            let trianglePointPos = getPosOfTrianglePoint(
+              middleSquarePos,
+              endingSquarePos,
+              26,
+            );
+            let newLineEndpos = getPosOfTrianglePoint(
+              middleSquarePos,
+              endingSquarePos,
+              38.5,
+            );
             const canvas = document.getElementById(
               "chessCanvas",
             ) as HTMLCanvasElement;
@@ -186,7 +232,7 @@ function ChessBoard() {
             ctx.beginPath();
             ctx.moveTo(startingSquarePos[0], startingSquarePos[1]);
             ctx.lineTo(middleSquarePos[0], middleSquarePos[1]);
-            ctx.lineTo(endingSquarePos[0], endingSquarePos[1]);
+            ctx.lineTo(newLineEndpos[0], newLineEndpos[1]);
             ctx.lineWidth = 20;
             ctx.strokeStyle = "rgb(249 186 63 / 90%)";
             ctx.stroke();
@@ -194,9 +240,9 @@ function ChessBoard() {
               ctx,
               middleSquarePos[0],
               middleSquarePos[1],
-              endingSquarePos[0],
-              endingSquarePos[1],
-              25,
+              trianglePointPos[0],
+              trianglePointPos[1],
+              26,
             );
           } else {
             // horizontal "knight move" arrow
@@ -205,6 +251,16 @@ function ChessBoard() {
               arrowSquares[1][1],
             );
 
+            let trianglePointPos = getPosOfTrianglePoint(
+              middleSquarePos,
+              endingSquarePos,
+              26,
+            );
+            let newLineEndpos = getPosOfTrianglePoint(
+              middleSquarePos,
+              endingSquarePos,
+              38.5,
+            );
             const canvas = document.getElementById(
               "chessCanvas",
             ) as HTMLCanvasElement;
@@ -212,7 +268,7 @@ function ChessBoard() {
             ctx.beginPath();
             ctx.moveTo(startingSquarePos[0], startingSquarePos[1]);
             ctx.lineTo(middleSquarePos[0], middleSquarePos[1]);
-            ctx.lineTo(endingSquarePos[0], endingSquarePos[1]);
+            ctx.lineTo(newLineEndpos[0], newLineEndpos[1]);
             ctx.lineWidth = 20;
             ctx.strokeStyle = "rgb(249 186 63 / 90%)";
             ctx.stroke();
@@ -220,9 +276,9 @@ function ChessBoard() {
               ctx,
               middleSquarePos[0],
               middleSquarePos[1],
-              endingSquarePos[0],
-              endingSquarePos[1],
-              25,
+              trianglePointPos[0],
+              trianglePointPos[1],
+              26,
             );
           }
         } else {
@@ -232,9 +288,19 @@ function ChessBoard() {
           ) as HTMLCanvasElement;
           const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
 
+          let trianglePointPos = getPosOfTrianglePoint(
+            startingSquarePos,
+            endingSquarePos,
+            26,
+          );
+          let newLineEndpos = getPosOfTrianglePoint(
+            startingSquarePos,
+            endingSquarePos,
+            38.5,
+          );
           ctx.beginPath();
           ctx.moveTo(startingSquarePos[0], startingSquarePos[1]);
-          ctx.lineTo(endingSquarePos[0], endingSquarePos[1]);
+          ctx.lineTo(newLineEndpos[0], newLineEndpos[1]);
           ctx.lineWidth = 20;
           ctx.strokeStyle = "rgb(249 186 63 / 90%)";
           ctx.stroke();
@@ -242,9 +308,9 @@ function ChessBoard() {
             ctx,
             startingSquarePos[0],
             startingSquarePos[1],
-            endingSquarePos[0],
-            endingSquarePos[1],
-            25,
+            trianglePointPos[0],
+            trianglePointPos[1],
+            26,
           );
         }
 
