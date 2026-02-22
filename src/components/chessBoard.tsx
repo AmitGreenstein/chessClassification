@@ -9,6 +9,86 @@ function ChessBoard() {
   const [arrowSquares, setArrowSquares] = useState<number[][]>([]); // [startingSquare, endingSquare] where each square is [row, column]
   const [arrows, setArrows] = useState<number[][][]>([]); // array of arrows where each arrow is [startingSquare, endingSquare] and each square is [row, column]
 
+  // returns an array of possible moves for a piece not taking into account if their actually legal or not
+  const pieceMoves = (piece: string, row: number, column: number) => {
+    // white pawn
+    if (piece === "P") {
+      return [
+        [row - 1, column],
+        [row - 2, column],
+      ];
+    }
+    // black pawn
+    if (piece === "p") {
+      return [
+        [row + 1, column],
+        [row + 2, column],
+      ];
+    }
+    // white + black knight
+    if (piece === "n" || piece === "N") {
+      return [
+        [row - 2, column - 1],
+        [row - 2, column + 1],
+        [row - 1, column - 2],
+        [row - 1, column + 2],
+        [row + 1, column - 2],
+        [row + 1, column + 2],
+        [row + 2, column - 1],
+        [row + 2, column + 1],
+      ];
+    }
+    // white + black bishop
+    if (piece === "b" || piece === "B") {
+      let moves = [];
+      for (let i = 1; i < 8; i++) {
+        moves.push([row - i, column - i]);
+        moves.push([row - i, column + i]);
+        moves.push([row + i, column - i]);
+        moves.push([row + i, column + i]);
+      }
+      return moves;
+    }
+    // white + black rook
+    if (piece === "r" || piece === "R") {
+      let moves = [];
+      for (let i = 1; i < 8; i++) {
+        moves.push([row - i, column]);
+        moves.push([row + i, column]);
+        moves.push([row, column - i]);
+        moves.push([row, column + i]);
+      }
+      return moves;
+    }
+    // white + black queen
+    if (piece === "q" || piece === "Q") {
+      let moves = [];
+      for (let i = 1; i < 8; i++) {
+        moves.push([row - i, column - i]);
+        moves.push([row - i, column + i]);
+        moves.push([row + i, column - i]);
+        moves.push([row + i, column + i]);
+        moves.push([row - i, column]);
+        moves.push([row + i, column]);
+        moves.push([row, column - i]);
+        moves.push([row, column + i]);
+      }
+    }
+    // white + black king
+    if (piece === "k" || piece === "K") {
+      return [
+        [row - 1, column - 1],
+        [row - 1, column],
+        [row - 1, column + 1],
+        [row, column - 1],
+        [row, column + 1],
+        [row + 1, column - 1],
+        [row + 1, column],
+        [row + 1, column + 1],
+      ];
+    }
+  };
+
   const reStartBoard = () => {
     let pieceOrder = ["r", "n", "b", "q", "k", "b", "n", "r"];
     let boardCopy = [...board];
@@ -151,7 +231,7 @@ function ChessBoard() {
     ctx.fill();
   };
 
-  // gets the position of the point in the line so that the triangle drawn can end at the middle of the square returns [x, y]
+  // returns a point [x, y] which is an offset away from the ending point
   const getPosOfTrianglePoint = (
     startingPoint: number[],
     endingPoint: number[],
