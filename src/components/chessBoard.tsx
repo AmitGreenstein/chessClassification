@@ -89,14 +89,16 @@ function ChessBoard() {
     }
   };
 
+  // capital letters are for white pieces and lowercase letters are for black pieces
   const reStartBoard = () => {
-    let pieceOrder = ["r", "n", "b", "q", "k", "b", "n", "r"];
+    let blackPieceOrder = ["r", "n", "b", "q", "k", "b", "n", "r"];
+    let whitePieceOrder = ["R", "N", "B", "Q", "K", "B", "N", "R"];
     let boardCopy = [...board];
     for (let i = 0; i < 8; i++) {
-      boardCopy[0][i] = "b" + pieceOrder[i];
-      boardCopy[1][i] = "bp";
-      boardCopy[7][i] = "w" + pieceOrder[i];
-      boardCopy[6][i] = "wp";
+      boardCopy[0][i] = blackPieceOrder[i];
+      boardCopy[1][i] = "p";
+      boardCopy[7][i] = whitePieceOrder[i];
+      boardCopy[6][i] = "P";
     }
     setBoard(boardCopy);
   };
@@ -454,7 +456,15 @@ function ChessBoard() {
                     </div>
                   )}
 
-                  {cell !== "" && <div className={"cell " + cell}></div>}
+                  {cell !== "" && (
+                    <div
+                      className={
+                        cell === cell.toUpperCase()
+                          ? "cell w" + cell.toLowerCase()
+                          : "cell b" + cell.toLowerCase()
+                      }
+                    ></div>
+                  )}
                 </div>
               ))}
             </div>
