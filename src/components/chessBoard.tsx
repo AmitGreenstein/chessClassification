@@ -9,43 +9,67 @@ function ChessBoard() {
   const [arrowSquares, setArrowSquares] = useState<number[][]>([]); // [startingSquare, endingSquare] where each square is [row, column]
   const [arrows, setArrows] = useState<number[][][]>([]); // array of arrows where each arrow is [startingSquare, endingSquare] and each square is [row, column]
 
-  // returns an array of possible moves for a piece not taking into account if their actually legal or not
+  // returns an array of possible moves for a piece taking into account if their actually legal or not
   const pieceMoves = (piece: string, row: number, column: number) => {
     // white pawn
     if (piece === "P") {
-      return [
-        [row - 1, column],
-        [row - 2, column],
-      ];
+      let moves = [];
+      for (let i = 1; i < 3; i++) {
+        if (row - i >= 0 && row - i < 8 && board[row - i][column] === "") {
+          moves.push([row - i, column]);
+        }
+      }
+      return moves;
     }
     // black pawn
     if (piece === "p") {
-      return [
-        [row + 1, column],
-        [row + 2, column],
-      ];
+      let moves = [];
+      for (let i = 1; i < 3; i++) {
+        if (row + i >= 0 && row + i < 8 && board[row + i][column] === "") {
+          moves.push([row + i, column]);
+        }
+      }
+      return moves;
     }
     // white + black knight
     if (piece === "n" || piece === "N") {
-      return [
-        [row - 2, column - 1],
-        [row - 2, column + 1],
-        [row - 1, column - 2],
-        [row - 1, column + 2],
-        [row + 1, column - 2],
-        [row + 1, column + 2],
-        [row + 2, column - 1],
-        [row + 2, column + 1],
-      ];
+      let moves = [];
+      for (let i = -2; i < 3; i++) {
+        for (let j = -2; j < 3; j++) {
+          if (
+            Math.abs(i) > 0 &&
+            Math.abs(j) > 0 &&
+            Math.abs(i) + Math.abs(j) === 3
+          ) {
+            if (
+              row + i >= 0 &&
+              row + i < 8 &&
+              column + j >= 0 &&
+              column + j < 8
+            )
+              moves.push([row + i, column + j]);
+          }
+        }
+      }
+
+      return moves;
     }
     // white + black bishop
     if (piece === "b" || piece === "B") {
       let moves = [];
       for (let i = 1; i < 8; i++) {
-        moves.push([row - i, column - i]);
-        moves.push([row - i, column + i]);
-        moves.push([row + i, column - i]);
-        moves.push([row + i, column + i]);
+        if (row - i >= 0 && row - i < 8 && column - i >= 0 && column - i < 8) {
+          moves.push([row - i, column - i]);
+        }
+        if (row - i >= 0 && row - i < 8 && column + i >= 0 && column + i < 8) {
+          moves.push([row - i, column + i]);
+        }
+        if (row + i >= 0 && row + i < 8 && column - i >= 0 && column - i < 8) {
+          moves.push([row + i, column - i]);
+        }
+        if (row + i >= 0 && row + i < 8 && column + i >= 0 && column + i < 8) {
+          moves.push([row + i, column + i]);
+        }
       }
       return moves;
     }
@@ -53,10 +77,18 @@ function ChessBoard() {
     if (piece === "r" || piece === "R") {
       let moves = [];
       for (let i = 1; i < 8; i++) {
-        moves.push([row - i, column]);
-        moves.push([row + i, column]);
-        moves.push([row, column - i]);
-        moves.push([row, column + i]);
+        if (row - i >= 0 && row - i < 8) {
+          moves.push([row - i, column]);
+        }
+        if (row + i >= 0 && row + i < 8) {
+          moves.push([row + i, column]);
+        }
+        if (column - i >= 0 && column - i < 8) {
+          moves.push([row, column - i]);
+        }
+        if (column + i >= 0 && column + i < 8) {
+          moves.push([row, column + i]);
+        }
       }
       return moves;
     }
@@ -64,28 +96,55 @@ function ChessBoard() {
     if (piece === "q" || piece === "Q") {
       let moves = [];
       for (let i = 1; i < 8; i++) {
-        moves.push([row - i, column - i]);
-        moves.push([row - i, column + i]);
-        moves.push([row + i, column - i]);
-        moves.push([row + i, column + i]);
-        moves.push([row - i, column]);
-        moves.push([row + i, column]);
-        moves.push([row, column - i]);
-        moves.push([row, column + i]);
+        if (row - i >= 0 && row - i < 8 && column - i >= 0 && column - i < 8) {
+          moves.push([row - i, column - i]);
+        }
+        if (row - i >= 0 && row - i < 8 && column + i >= 0 && column + i < 8) {
+          moves.push([row - i, column + i]);
+        }
+        if (row + i >= 0 && row + i < 8 && column - i >= 0 && column - i < 8) {
+          moves.push([row + i, column - i]);
+        }
+        if (row + i >= 0 && row + i < 8 && column + i >= 0 && column + i < 8) {
+          moves.push([row + i, column + i]);
+        }
+        if (row - i >= 0 && row - i < 8) {
+          moves.push([row - i, column]);
+        }
+        if (row + i >= 0 && row + i < 8) {
+          moves.push([row + i, column]);
+        }
+        if (column - i >= 0 && column - i < 8) {
+          moves.push([row, column - i]);
+        }
+        if (column + i >= 0 && column + i < 8) {
+          moves.push([row, column + i]);
+        }
       }
+      return moves;
     }
     // white + black king
     if (piece === "k" || piece === "K") {
-      return [
-        [row - 1, column - 1],
-        [row - 1, column],
-        [row - 1, column + 1],
-        [row, column - 1],
-        [row, column + 1],
-        [row + 1, column - 1],
-        [row + 1, column],
-        [row + 1, column + 1],
-      ];
+      let moves = [];
+      for (let i = -1; i < 2; i += 2) {
+        for (let j = -1; j < 2; j += 2) {
+          if (
+            row + i >= 0 &&
+            row + i < 8 &&
+            column + j >= 0 &&
+            column + j < 8
+          ) {
+            moves.push([row + i, column + j]);
+          }
+        }
+        if (row + i >= 0 && row + i < 8) {
+          moves.push([row + i, column]);
+        }
+        if (column + i >= 0 && column + i < 8) {
+          moves.push([row, column + i]);
+        }
+      }
+      return moves;
     }
   };
 
