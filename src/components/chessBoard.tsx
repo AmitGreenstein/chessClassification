@@ -8,6 +8,7 @@ function ChessBoard() {
   const [selectedSquares, setSelectedSquares] = useState<number[][]>([]);
   const [arrowSquares, setArrowSquares] = useState<number[][]>([]); // [startingSquare, endingSquare] where each square is [row, column]
   const [arrows, setArrows] = useState<number[][][]>([]); // array of arrows where each arrow is [startingSquare, endingSquare] and each square is [row, column]
+  const [moveOptions, setMoveOptions] = useState<number[][]>([]);
 
   // returns an array of possible moves for a piece taking into account if their actually legal or not
   const pieceMoves = (piece: string, row: number, column: number) => {
@@ -19,6 +20,23 @@ function ChessBoard() {
           moves.push([row - i, column]);
         }
       }
+      // white pawn capture moves
+      if (row - 1 >= 0 && row - 1 < 8) {
+        if (
+          column - 1 >= 0 &&
+          column - 1 < 8 &&
+          board[row - 1][column - 1] !== ""
+        ) {
+          moves.push([row - 1, column - 1]);
+        }
+        if (
+          column + 1 >= 0 &&
+          column + 1 < 8 &&
+          board[row - 1][column + 1] !== ""
+        ) {
+          moves.push([row - 1, column + 1]);
+        }
+      }
       return moves;
     }
     // black pawn
@@ -27,6 +45,23 @@ function ChessBoard() {
       for (let i = 1; i < 3; i++) {
         if (row + i >= 0 && row + i < 8 && board[row + i][column] === "") {
           moves.push([row + i, column]);
+        }
+      }
+      // black pawn capture moves
+      if (row + 1 >= 0 && row + 1 < 8) {
+        if (
+          column - 1 >= 0 &&
+          column - 1 < 8 &&
+          board[row + 1][column - 1] !== ""
+        ) {
+          moves.push([row + 1, column - 1]);
+        }
+        if (
+          column + 1 >= 0 &&
+          column + 1 < 8 &&
+          board[row + 1][column + 1] !== ""
+        ) {
+          moves.push([row + 1, column + 1]);
         }
       }
       return moves;
@@ -146,6 +181,7 @@ function ChessBoard() {
       }
       return moves;
     }
+    return [[]];
   };
 
   // capital letters are for white pieces and lowercase letters are for black pieces
@@ -326,6 +362,11 @@ function ChessBoard() {
     }
 
     return [x1, y1];
+  };
+
+  const onPieceClick = (e: React.MouseEvent, row: number, column: number) => {
+    let moves = pieceMoves(board[row][column], row, column);
+    setMoveOptions(moves);
   };
 
   useEffect(() => {
@@ -522,6 +563,7 @@ function ChessBoard() {
                           ? "cell w" + cell.toLowerCase()
                           : "cell b" + cell.toLowerCase()
                       }
+                      onClick={(e) => onPieceClick(e, rowIndex, cellIndex)}
                     ></div>
                   )}
                 </div>
