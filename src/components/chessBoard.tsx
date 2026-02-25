@@ -167,21 +167,53 @@ function ChessBoard() {
             row + i >= 0 &&
             row + i < 8 &&
             column + j >= 0 &&
-            column + j < 8
+            column + j < 8 &&
+            board[row + i][column + j] === ""
           ) {
             moves.push([row + i, column + j]);
           }
         }
-        if (row + i >= 0 && row + i < 8) {
+        if (row + i >= 0 && row + i < 8 && board[row + i][column] === "") {
           moves.push([row + i, column]);
         }
-        if (column + i >= 0 && column + i < 8) {
+        if (
+          column + i >= 0 &&
+          column + i < 8 &&
+          board[row][column + i] === ""
+        ) {
           moves.push([row, column + i]);
         }
       }
       return moves;
     }
     return [[]];
+  };
+
+  //checks if a square is in piece moves
+  const isSquareInPieceMoves = (row: number, column: number) => {
+    for (let i = 0; i < moveOptions.length; i++) {
+      if (moveOptions[i][0] === row && moveOptions[i][1] === column) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const drawPieceMoveOptions = () => {
+    const canvas = document.getElementById(
+      "selectedPieceCanvas",
+    ) as HTMLCanvasElement;
+    const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < moveOptions.length; i++) {
+      let cords = getPositionFromSquare(moveOptions[i][0], moveOptions[i][1]);
+      ctx.beginPath();
+      ctx.arc(cords[0], cords[1], 15, 0, 2 * Math.PI);
+      ctx.fillStyle = "rgba(88, 88, 88, 0.4)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(88, 88, 88, 0.4)";
+      ctx.stroke();
+    }
   };
 
   // capital letters are for white pieces and lowercase letters are for black pieces
@@ -364,7 +396,7 @@ function ChessBoard() {
     return [x1, y1];
   };
 
-  const onPieceClick = (e: React.MouseEvent, row: number, column: number) => {
+  const onPieceClick = (row: number, column: number) => {
     let moves = pieceMoves(board[row][column], row, column);
     setMoveOptions(moves);
   };
@@ -503,6 +535,10 @@ function ChessBoard() {
     }
   }, [arrowSquares]);
 
+  useEffect(() => {
+    drawPieceMoveOptions();
+  }, [moveOptions]);
+
   return (
     <>
       <div className="chessBoardContainer">
@@ -563,7 +599,7 @@ function ChessBoard() {
                           ? "cell w" + cell.toLowerCase()
                           : "cell b" + cell.toLowerCase()
                       }
-                      onClick={(e) => onPieceClick(e, rowIndex, cellIndex)}
+                      onClick={() => onPieceClick(rowIndex, cellIndex)}
                     ></div>
                   )}
                 </div>
@@ -575,6 +611,13 @@ function ChessBoard() {
         <canvas
           className="canvas"
           id="chessCanvas"
+          height="800"
+          width="800"
+        ></canvas>
+
+        <canvas
+          className="selectedPieceCanvas"
+          id="selectedPieceCanvas"
           height="800"
           width="800"
         ></canvas>

@@ -16,6 +16,14 @@
     pointer-events: none;
 }
 
+.selectedPieceCanvas{
+    position: absolute;
+    height: 800px;  
+    width: 800px;
+    z-index: 13;
+    pointer-events: none;
+}
+
 .board{
     display: flex;
     flex-direction: column;
