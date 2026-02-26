@@ -9,15 +9,19 @@ function ChessBoard() {
   const [arrowSquares, setArrowSquares] = useState<number[][]>([]); // [startingSquare, endingSquare] where each square is [row, column]
   const [arrows, setArrows] = useState<number[][][]>([]); // array of arrows where each arrow is [startingSquare, endingSquare] and each square is [row, column]
   const [moveOptions, setMoveOptions] = useState<number[][]>([]);
-
+ 
   // returns an array of possible moves for a piece taking into account if their actually legal or not
   const pieceMoves = (piece: string, row: number, column: number) => {
     // white pawn
     if (piece === "P") {
       let moves = [];
+      let canContinue = true;
       for (let i = 1; i < 3; i++) {
-        if (row - i >= 0 && row - i < 8 && board[row - i][column] === "") {
+        if (row - i >= 0 && row - i < 8 && board[row - i][column] === "" && canContinue) {
           moves.push([row - i, column]);
+        }
+        else{
+          canContinue = false;
         }
       }
       // white pawn capture moves
@@ -25,14 +29,14 @@ function ChessBoard() {
         if (
           column - 1 >= 0 &&
           column - 1 < 8 &&
-          board[row - 1][column - 1] !== ""
+          board[row - 1][column - 1] !== "" && !isSameCapitalisation(piece, board[row - 1][column - 1])
         ) {
           moves.push([row - 1, column - 1]);
         }
         if (
           column + 1 >= 0 &&
           column + 1 < 8 &&
-          board[row - 1][column + 1] !== ""
+          board[row - 1][column + 1] !== "" && !isSameCapitalisation(piece, board[row - 1][column + 1])
         ) {
           moves.push([row - 1, column + 1]);
         }
@@ -42,9 +46,13 @@ function ChessBoard() {
     // black pawn
     if (piece === "p") {
       let moves = [];
+      let canContinue = true;
       for (let i = 1; i < 3; i++) {
-        if (row + i >= 0 && row + i < 8 && board[row + i][column] === "") {
+        if (row + i >= 0 && row + i < 8 && board[row + i][column] === "" && canContinue) {
           moves.push([row + i, column]);
+        }
+        else{
+          canContinue = false;
         }
       }
       // black pawn capture moves
@@ -52,14 +60,14 @@ function ChessBoard() {
         if (
           column - 1 >= 0 &&
           column - 1 < 8 &&
-          board[row + 1][column - 1] !== ""
+          board[row + 1][column - 1] !== "" && !isSameCapitalisation(piece, board[row + 1][column - 1])
         ) {
           moves.push([row + 1, column - 1]);
         }
         if (
           column + 1 >= 0 &&
           column + 1 < 8 &&
-          board[row + 1][column + 1] !== ""
+          board[row + 1][column + 1] !== "" && !isSameCapitalisation(piece, board[row + 1][column + 1])
         ) {
           moves.push([row + 1, column + 1]);
         }
@@ -82,7 +90,14 @@ function ChessBoard() {
               column + j >= 0 &&
               column + j < 8
             )
-              moves.push([row + i, column + j]);
+              if(board[row + i][column + j] !== ""){
+                if (!isSameCapitalisation(piece, board[row + i][column + j])){
+                  moves.push([row + i, column + j]);
+                }
+              }
+              else{
+                moves.push([row + i, column + j]);
+              } 
           }
         }
       }
@@ -92,18 +107,58 @@ function ChessBoard() {
     // white + black bishop
     if (piece === "b" || piece === "B") {
       let moves = [];
+      let canContinue = [true, true, true , true]; // indexs: 0- left up diagnal, 1- right up diagnal, 2- right down diagnal, 3- left down diagnal
       for (let i = 1; i < 8; i++) {
-        if (row - i >= 0 && row - i < 8 && column - i >= 0 && column - i < 8) {
-          moves.push([row - i, column - i]);
+        // left up diagnal
+        if (row - i >= 0 && row - i < 8 && column - i >= 0 && column - i < 8 && canContinue[0]) {
+          if (board[row - i][column - i] !== "" ){
+            canContinue[0] = false;
+            if (!isSameCapitalisation(piece, board[row - i][column - i])){
+              moves.push([row - i, column - i]);
+            }
+          }
+          else{
+            moves.push([row - i, column - i]);
+          }
         }
-        if (row - i >= 0 && row - i < 8 && column + i >= 0 && column + i < 8) {
-          moves.push([row - i, column + i]);
+
+        // right up diagnal
+        if (row - i >= 0 && row - i < 8 && column + i >= 0 && column + i < 8 && canContinue[1]) {
+          if (board[row - i][column + i] !== ""){
+            canContinue[1] = false;
+            if (!isSameCapitalisation(piece, board[row - i][column + i])){
+              moves.push([row - i, column + i]);
+            }
+          }
+          else{
+            moves.push([row - i, column + i]);
+          }
         }
-        if (row + i >= 0 && row + i < 8 && column - i >= 0 && column - i < 8) {
-          moves.push([row + i, column - i]);
+
+        // left down diagnal
+        if (row + i >= 0 && row + i < 8 && column - i >= 0 && column - i < 8 && canContinue[3]) {
+          if (board[row + i][column - i] !== ""){
+            canContinue[3] = false;
+            if (!isSameCapitalisation(piece, board[row + i][column - i])){
+              moves.push([row + i, column - i]);
+            }
+          }
+          else{
+            moves.push([row + i, column - i]);
+          }
         }
-        if (row + i >= 0 && row + i < 8 && column + i >= 0 && column + i < 8) {
-          moves.push([row + i, column + i]);
+
+        // right down diagnal
+        if (row + i >= 0 && row + i < 8 && column + i >= 0 && column + i < 8 && canContinue[2]) {
+          if (board[row + i][column + i] !== ""){
+            canContinue[2] = false;
+            if (!isSameCapitalisation(piece, board[row + i][column + i])){
+              moves.push([row + i, column + i]);
+            }
+          }
+          else{
+            moves.push([row + i, column + i]);
+          }
         }
       }
       return moves;
@@ -111,18 +166,58 @@ function ChessBoard() {
     // white + black rook
     if (piece === "r" || piece === "R") {
       let moves = [];
+      const canContinue = [true, true, true, true]; //indexes: 0- up, 1- down, 2- right, 3-left
       for (let i = 1; i < 8; i++) {
-        if (row - i >= 0 && row - i < 8) {
-          moves.push([row - i, column]);
+        // up
+        if (row - i >= 0 && row - i < 8 && canContinue[0]) {
+          if (board[row - i][column] !== ""){
+            canContinue[0] = false;
+            if (!isSameCapitalisation(piece, board[row - i][column])){
+              moves.push([row - i, column]);
+            }
+          }
+          else{
+            moves.push([row - i, column]);
+          }
         }
-        if (row + i >= 0 && row + i < 8) {
-          moves.push([row + i, column]);
+
+        //down
+        if (row + i >= 0 && row + i < 8 && canContinue[1]) {
+          if(board[row + i][column] !== ""){
+            canContinue[1] = false;
+            if (!isSameCapitalisation(piece, board[row + i][column])){
+              moves.push([row + i, column]);
+            }
+          }
+          else{
+            moves.push([row + i, column]);
+          }
         }
-        if (column - i >= 0 && column - i < 8) {
-          moves.push([row, column - i]);
+
+        // left
+        if (column - i >= 0 && column - i < 8 && canContinue[3]) {
+          if (board[row][column - i] !== ""){
+            canContinue[3] = false;
+            if (!isSameCapitalisation(piece, board[row][column - i])){
+              moves.push([row, column - i]);
+            }
+          }
+          else{
+            moves.push([row, column - i]);
+          }
         }
-        if (column + i >= 0 && column + i < 8) {
-          moves.push([row, column + i]);
+
+        //right
+        if (column + i >= 0 && column + i < 8 && canContinue[2]) {
+          if (board[row][column + i] !== ""){
+            canContinue[2] = false;
+            if (!isSameCapitalisation(piece, board[row][column + i])){
+              moves.push([row, column + i]);
+            }
+          }
+          else{
+            moves.push([row, column + i]);
+          }
         }
       }
       return moves;
@@ -130,30 +225,103 @@ function ChessBoard() {
     // white + black queen
     if (piece === "q" || piece === "Q") {
       let moves = [];
+      let canContinue = [true, true, true , true, true, true , true, true]; // indexes: 0-up, 1-down, 2-left, 3-right, 4-up left, 5-up right, 6-down right, 7-down left
       for (let i = 1; i < 8; i++) {
-        if (row - i >= 0 && row - i < 8 && column - i >= 0 && column - i < 8) {
-          moves.push([row - i, column - i]);
+        // left up diagnal
+        if (row - i >= 0 && row - i < 8 && column - i >= 0 && column - i < 8 && canContinue[4]) {
+          if (board[row - i][column - i] !== "" ){
+            canContinue[4] = false;
+            if (!isSameCapitalisation(piece, board[row - i][column - i])){
+              moves.push([row - i, column - i]);
+            }
+          }
+          else{
+            moves.push([row - i, column - i]);
+          }
         }
-        if (row - i >= 0 && row - i < 8 && column + i >= 0 && column + i < 8) {
-          moves.push([row - i, column + i]);
+        // right up diagnal
+        if (row - i >= 0 && row - i < 8 && column + i >= 0 && column + i < 8 && canContinue[5]) {
+          if (board[row - i][column + i] !== ""){
+            canContinue[5] = false;
+            if (!isSameCapitalisation(piece, board[row - i][column + i])){
+              moves.push([row - i, column + i]);
+            }
+          }
+          else{
+            moves.push([row - i, column + i]);
+          }
         }
-        if (row + i >= 0 && row + i < 8 && column - i >= 0 && column - i < 8) {
-          moves.push([row + i, column - i]);
+        // left down diagnal
+        if (row + i >= 0 && row + i < 8 && column - i >= 0 && column - i < 8 && canContinue[7]) {
+          if (board[row + i][column - i] !== ""){
+            canContinue[7] = false;
+            if (!isSameCapitalisation(piece, board[row + i][column - i])){
+              moves.push([row + i, column - i]);
+            }
+          }
+          else{
+            moves.push([row + i, column - i]);
+          }
         }
-        if (row + i >= 0 && row + i < 8 && column + i >= 0 && column + i < 8) {
-          moves.push([row + i, column + i]);
+        // right down diagnal
+        if (row + i >= 0 && row + i < 8 && column + i >= 0 && column + i < 8 && canContinue[6]) {
+          if (board[row + i][column + i] !== ""){
+            canContinue[6] = false;
+            if (!isSameCapitalisation(piece, board[row + i][column + i])){
+              moves.push([row + i, column + i]);
+            }
+          }
+          else{
+            moves.push([row + i, column + i]);
+          }
         }
-        if (row - i >= 0 && row - i < 8) {
-          moves.push([row - i, column]);
+        // up
+        if (row - i >= 0 && row - i < 8 && canContinue[0]) {
+          if (board[row - i][column] !== ""){
+            canContinue[0] = false;
+            if (!isSameCapitalisation(piece, board[row - i][column])){
+              moves.push([row - i, column]);
+            }
+          }
+          else{
+            moves.push([row - i, column]);
+          }
         }
-        if (row + i >= 0 && row + i < 8) {
-          moves.push([row + i, column]);
+        //down
+        if (row + i >= 0 && row + i < 8 && canContinue[1]) {
+          if(board[row + i][column] !== ""){
+            canContinue[1] = false;
+            if (!isSameCapitalisation(piece, board[row + i][column])){
+              moves.push([row + i, column]);
+            }
+          }
+          else{
+            moves.push([row + i, column]);
+          }
         }
-        if (column - i >= 0 && column - i < 8) {
-          moves.push([row, column - i]);
+        // left
+        if (column - i >= 0 && column - i < 8 && canContinue[2]) {
+          if (board[row][column - i] !== ""){
+            canContinue[2] = false;
+            if (!isSameCapitalisation(piece, board[row][column - i])){
+              moves.push([row, column - i]);
+            }
+          }
+          else{
+            moves.push([row, column - i]);
+          }
         }
-        if (column + i >= 0 && column + i < 8) {
-          moves.push([row, column + i]);
+        //right
+        if (column + i >= 0 && column + i < 8 && canContinue[3]) {
+          if (board[row][column + i] !== ""){
+            canContinue[3] = false;
+            if (!isSameCapitalisation(piece, board[row][column + i])){
+              moves.push([row, column + i]);
+            }
+          }
+          else{
+            moves.push([row, column + i]);
+          }
         }
       }
       return moves;
@@ -187,6 +355,17 @@ function ChessBoard() {
       return moves;
     }
     return [[]];
+  };
+
+  const isSameCapitalisation = (str1: string, str2: string) => {
+    if (str1.toUpperCase() === str1 && str2.toUpperCase() === str2){
+      return true;
+    }
+    if (str1.toLocaleLowerCase() === str1 && str2.toLocaleLowerCase() === str2){
+      return true;
+    }
+      
+    return false;
   };
 
   //checks if a square is in piece moves
@@ -632,6 +811,9 @@ function ChessBoard() {
           : "No arrows selected"}
       </div>
       <div>{arrows.length}</div>
+      <div>
+        {board}
+      </div>
     </>
   );
 }
