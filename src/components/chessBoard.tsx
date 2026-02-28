@@ -10,6 +10,7 @@ function ChessBoard() {
   const [arrows, setArrows] = useState<number[][][]>([]); // array of arrows where each arrow is [startingSquare, endingSquare] and each square is [row, column]
   const [moveOptions, setMoveOptions] = useState<number[][]>([]); // array of all of the squares the piece can move to [[row, column],...]
   const [selectedPiece, setSelectedPiece] = useState<number[]>([]); // which piece was selected [row, column]
+  const [lastPieceMoved, setLastPieceMoved] = useState<(string | number)[]>([]); // [piece, fromRow, fromColumn, toRow, toColumn]
 
   const isSameCapitalisation = (str1: string, str2: string) => {
     if (str1.toUpperCase() === str1 && str2.toUpperCase() === str2) {
@@ -29,17 +30,10 @@ function ChessBoard() {
     // white pawn
     if (piece === "P") {
       let moves = [];
-      let canContinue = true;
-      for (let i = 1; i < 3; i++) {
-        if (
-          row - i >= 0 &&
-          row - i < 8 &&
-          board[row - i][column] === "" &&
-          canContinue
-        ) {
-          moves.push([row - i, column]);
-        } else {
-          canContinue = false;
+      if (row - 1 >= 0 && row - 1 < 8 && board[row - 1][column] === ""){
+        moves.push([row - 1, column]);
+        if (row - 2 >= 0 && row - 2 < 8 && board[row - 2][column] === "" && row === 6){
+          moves.push([row - 2, column]);   
         }
       }
       // white pawn capture moves
@@ -47,16 +41,23 @@ function ChessBoard() {
         if (
           column - 1 >= 0 &&
           column - 1 < 8 &&
-          board[row - 1][column - 1] !== "" &&
-          !isSameCapitalisation(piece, board[row - 1][column - 1])
+          ((board[row - 1][column - 1] !== "" &&
+          !isSameCapitalisation(piece, board[row - 1][column - 1])) ||
+          (lastPieceMoved[0] === "p" && lastPieceMoved[1] === 1 && lastPieceMoved[3] === 3 &&
+          row === 3 && lastPieceMoved[4] === column - 1
+          )
+          )
         ) {
           moves.push([row - 1, column - 1]);
         }
         if (
           column + 1 >= 0 &&
           column + 1 < 8 &&
-          board[row - 1][column + 1] !== "" &&
-          !isSameCapitalisation(piece, board[row - 1][column + 1])
+          ((board[row - 1][column + 1] !== "" &&
+          !isSameCapitalisation(piece, board[row - 1][column + 1])) || 
+          (lastPieceMoved[0] === "p" && lastPieceMoved[1] === 1 &&  lastPieceMoved[3] === 3 &&
+          row === 3 && lastPieceMoved[4] === column + 1)
+          )
         ) {
           moves.push([row - 1, column + 1]);
         }
@@ -66,17 +67,10 @@ function ChessBoard() {
     // black pawn
     if (piece === "p") {
       let moves = [];
-      let canContinue = true;
-      for (let i = 1; i < 3; i++) {
-        if (
-          row + i >= 0 &&
-          row + i < 8 &&
-          board[row + i][column] === "" &&
-          canContinue
-        ) {
-          moves.push([row + i, column]);
-        } else {
-          canContinue = false;
+      if (row + 1 >= 0 && row + 1 < 8 && board[row + 1][column] === ""){
+        moves.push([row + 1, column]);
+        if (row + 2 >= 0 && row + 2 < 8 && board[row + 2][column] === "" && row === 1){
+          moves.push([row + 2, column]);   
         }
       }
       // black pawn capture moves
@@ -537,6 +531,15 @@ function ChessBoard() {
         let piece = board[selectedPiece[0]][selectedPiece[1]];
         tempBoard[rowIndex][cellIndex] = piece;
         tempBoard[selectedPiece[0]][selectedPiece[1]] = "";
+        // an-passant
+        if(lastPieceMoved.length > 0 && lastPieceMoved[0] === "p" && lastPieceMoved[1] === 1 &&  lastPieceMoved[3] === 3 &&
+          rowIndex === 2){
+            if (lastPieceMoved[4] === cellIndex){
+              tempBoard[3][lastPieceMoved[4]] = "";
+            }
+        }
+
+        setLastPieceMoved([piece, selectedPiece[0], selectedPiece[1], rowIndex, cellIndex])
         setBoard(tempBoard);
       }
     }
@@ -884,6 +887,7 @@ function ChessBoard() {
       </div>
       <div>{arrows.length}</div>
       <div>{"[" + selectedPiece[0] + " " + selectedPiece[1] + "]"}</div>
+      <div>{"[" + lastPieceMoved[0] + " " + lastPieceMoved[1] + " " + lastPieceMoved[2] + " " + lastPieceMoved[3] + " " + lastPieceMoved[4] + "]"}</div>
     </>
   );
 }
