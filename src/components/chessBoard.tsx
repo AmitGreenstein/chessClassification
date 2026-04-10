@@ -30,10 +30,15 @@ function ChessBoard() {
     // white pawn
     if (piece === "P") {
       let moves = [];
-      if (row - 1 >= 0 && row - 1 < 8 && board[row - 1][column] === ""){
+      if (row - 1 >= 0 && row - 1 < 8 && board[row - 1][column] === "") {
         moves.push([row - 1, column]);
-        if (row - 2 >= 0 && row - 2 < 8 && board[row - 2][column] === "" && row === 6){
-          moves.push([row - 2, column]);   
+        if (
+          row - 2 >= 0 &&
+          row - 2 < 8 &&
+          board[row - 2][column] === "" &&
+          row === 6
+        ) {
+          moves.push([row - 2, column]);
         }
       }
       // white pawn capture moves
@@ -42,11 +47,12 @@ function ChessBoard() {
           column - 1 >= 0 &&
           column - 1 < 8 &&
           ((board[row - 1][column - 1] !== "" &&
-          !isSameCapitalisation(piece, board[row - 1][column - 1])) ||
-          (lastPieceMoved[0] === "p" && lastPieceMoved[1] === 1 && lastPieceMoved[3] === 3 &&
-          row === 3 && lastPieceMoved[4] === column - 1
-          )
-          )
+            !isSameCapitalisation(piece, board[row - 1][column - 1])) ||
+            (lastPieceMoved[0] === "p" &&
+              lastPieceMoved[1] === 1 &&
+              lastPieceMoved[3] === 3 &&
+              row === 3 &&
+              lastPieceMoved[4] === column - 1))
         ) {
           moves.push([row - 1, column - 1]);
         }
@@ -54,10 +60,12 @@ function ChessBoard() {
           column + 1 >= 0 &&
           column + 1 < 8 &&
           ((board[row - 1][column + 1] !== "" &&
-          !isSameCapitalisation(piece, board[row - 1][column + 1])) || 
-          (lastPieceMoved[0] === "p" && lastPieceMoved[1] === 1 &&  lastPieceMoved[3] === 3 &&
-          row === 3 && lastPieceMoved[4] === column + 1)
-          )
+            !isSameCapitalisation(piece, board[row - 1][column + 1])) ||
+            (lastPieceMoved[0] === "p" &&
+              lastPieceMoved[1] === 1 &&
+              lastPieceMoved[3] === 3 &&
+              row === 3 &&
+              lastPieceMoved[4] === column + 1))
         ) {
           moves.push([row - 1, column + 1]);
         }
@@ -67,10 +75,15 @@ function ChessBoard() {
     // black pawn
     if (piece === "p") {
       let moves = [];
-      if (row + 1 >= 0 && row + 1 < 8 && board[row + 1][column] === ""){
+      if (row + 1 >= 0 && row + 1 < 8 && board[row + 1][column] === "") {
         moves.push([row + 1, column]);
-        if (row + 2 >= 0 && row + 2 < 8 && board[row + 2][column] === "" && row === 1){
-          moves.push([row + 2, column]);   
+        if (
+          row + 2 >= 0 &&
+          row + 2 < 8 &&
+          board[row + 2][column] === "" &&
+          row === 1
+        ) {
+          moves.push([row + 2, column]);
         }
       }
       // black pawn capture moves
@@ -78,16 +91,26 @@ function ChessBoard() {
         if (
           column - 1 >= 0 &&
           column - 1 < 8 &&
-          board[row + 1][column - 1] !== "" &&
-          !isSameCapitalisation(piece, board[row + 1][column - 1])
+          ((board[row + 1][column - 1] !== "" &&
+            !isSameCapitalisation(piece, board[row + 1][column - 1])) ||
+            (lastPieceMoved[0] === "P" &&
+              lastPieceMoved[1] === 6 &&
+              lastPieceMoved[3] === 4 &&
+              row === 4 &&
+              lastPieceMoved[4] === column - 1))
         ) {
           moves.push([row + 1, column - 1]);
         }
         if (
           column + 1 >= 0 &&
           column + 1 < 8 &&
-          board[row + 1][column + 1] !== "" &&
-          !isSameCapitalisation(piece, board[row + 1][column + 1])
+          ((board[row + 1][column + 1] !== "" &&
+            !isSameCapitalisation(piece, board[row + 1][column + 1])) ||
+            (lastPieceMoved[0] === "P" &&
+              lastPieceMoved[1] === 6 &&
+              lastPieceMoved[3] === 4 &&
+              row === 4 &&
+              lastPieceMoved[4] === column + 1))
         ) {
           moves.push([row + 1, column + 1]);
         }
@@ -532,14 +555,37 @@ function ChessBoard() {
         tempBoard[rowIndex][cellIndex] = piece;
         tempBoard[selectedPiece[0]][selectedPiece[1]] = "";
         // an-passant
-        if(lastPieceMoved.length > 0 && lastPieceMoved[0] === "p" && lastPieceMoved[1] === 1 &&  lastPieceMoved[3] === 3 &&
-          rowIndex === 2){
-            if (lastPieceMoved[4] === cellIndex){
-              tempBoard[3][lastPieceMoved[4]] = "";
+        if (
+          lastPieceMoved.length > 0 &&
+          lastPieceMoved[0] === "p" &&
+          lastPieceMoved[1] === 1 &&
+          lastPieceMoved[3] === 3 &&
+          rowIndex === 2
+        ) {
+          if (lastPieceMoved[4] === cellIndex) {
+            tempBoard[3][lastPieceMoved[4]] = "";
+          }
+        } else {
+          if (
+            lastPieceMoved.length > 0 &&
+            lastPieceMoved[0] === "P" &&
+            lastPieceMoved[1] === 6 &&
+            lastPieceMoved[3] === 4 &&
+            rowIndex === 5
+          ) {
+            if (lastPieceMoved[4] === cellIndex) {
+              tempBoard[4][lastPieceMoved[4]] = "";
             }
+          }
         }
 
-        setLastPieceMoved([piece, selectedPiece[0], selectedPiece[1], rowIndex, cellIndex])
+        setLastPieceMoved([
+          piece,
+          selectedPiece[0],
+          selectedPiece[1],
+          rowIndex,
+          cellIndex,
+        ]);
         setBoard(tempBoard);
       }
     }
@@ -887,7 +933,19 @@ function ChessBoard() {
       </div>
       <div>{arrows.length}</div>
       <div>{"[" + selectedPiece[0] + " " + selectedPiece[1] + "]"}</div>
-      <div>{"[" + lastPieceMoved[0] + " " + lastPieceMoved[1] + " " + lastPieceMoved[2] + " " + lastPieceMoved[3] + " " + lastPieceMoved[4] + "]"}</div>
+      <div>
+        {"[" +
+          lastPieceMoved[0] +
+          " " +
+          lastPieceMoved[1] +
+          " " +
+          lastPieceMoved[2] +
+          " " +
+          lastPieceMoved[3] +
+          " " +
+          lastPieceMoved[4] +
+          "]"}
+      </div>
     </>
   );
 }
