@@ -1,0 +1,47 @@
+.promotionColumn{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0;
+    flex-direction: column;
+}
+
+.promotionCell {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    margin: 0;
+    user-select: none;
+    background-color:rgb(255, 255, 255);
+}
+
+.bb, .bn, .bq, .br, .wb, .wn, .wq, .wr {
+    background-size: 100% 100%;;
+    background-repeat: no-repeat;
+    cursor: grab;
+    z-index: 10;
+}
+.bb{
+    background-image: url('../../ChessPieces/bb.png');
+}
+.bn{
+    background-image: url('../../ChessPieces/bn.png');
+}
+.bq{
+    background-image: url('../../ChessPieces/bq.png');
+}
+.br{
+    background-image: url('../../ChessPieces/br.png');
+}
+.wb{
+    background-image: url('../../ChessPieces/wb.png');
+}
+.wn{
+    background-image: url('../../ChessPieces/wn.png');
+}
+.wq{
+    background-image: url('../../ChessPieces/wq.png');
+}
+.wr{
+    background-image: url('../../ChessPieces/wr.png');
+}

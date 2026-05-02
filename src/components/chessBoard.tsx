@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import "../cssComponents/chessBoardCss.css";
+import PromotionBox from "./promotionBox";
 
 function ChessBoard() {
   const [board, setBoard] = useState<string[][]>(
@@ -945,6 +946,14 @@ function ChessBoard() {
           " " +
           lastPieceMoved[4] +
           "]"}
+      </div>
+      <div>
+        <PromotionBox
+          xPosition={0}
+          setBoard={setBoard}
+          board={board}
+          pawnColor={true}
+        />
       </div>
     </>
   );
