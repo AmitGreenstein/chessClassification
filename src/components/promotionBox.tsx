@@ -18,12 +18,9 @@ function PromotionBox({
   setBoard,
   setPromotion,
 }: Props) {
-  const [promotionPiece, setPromotionPiece] = useState<string>("");
-
   // Function to handle the promotion piece selection
   let onPromotionClick = (piece: string) => {
     const promotionRow = pawnColor ? 0 : 7; // Determine the row based on the pawn color
-    setPromotionPiece(piece);
 
     // Update the board with the new piece
     let tempBoard = [...board];
