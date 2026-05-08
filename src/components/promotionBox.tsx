@@ -6,25 +6,38 @@ interface Props {
   xPosition: number;
   board: string[][];
   setBoard: React.Dispatch<React.SetStateAction<string[][]>>;
+  setPromotion: React.Dispatch<
+    React.SetStateAction<{ row: number; column: number } | null>
+  >;
 }
 
-function PromotionBox({ pawnColor, xPosition, board, setBoard }: Props) {
+function PromotionBox({
+  pawnColor,
+  xPosition,
+  board,
+  setBoard,
+  setPromotion,
+}: Props) {
   const [promotionPiece, setPromotionPiece] = useState<string>("");
 
   // Function to handle the promotion piece selection
   let onPromotionClick = (piece: string) => {
+    const promotionRow = pawnColor ? 0 : 7; // Determine the row based on the pawn color
     setPromotionPiece(piece);
 
     // Update the board with the new piece
     let tempBoard = [...board];
-    tempBoard[0][xPosition] = piece;
+    tempBoard[promotionRow][xPosition] = piece;
     setBoard(tempBoard);
+
+    // Clear the promotion state to hide the promotion box
+    setPromotion(null);
   };
 
   return (
     <>
       {pawnColor && (
-        <div className="promotionColumn">
+        <div className="promotionColumnW">
           <div
             className="promotionCell wq"
             onClick={() => {
@@ -49,7 +62,35 @@ function PromotionBox({ pawnColor, xPosition, board, setBoard }: Props) {
               onPromotionClick("B");
             }}
           ></div>
-          <div>{promotionPiece}</div>
+        </div>
+      )}
+
+      {!pawnColor && (
+        <div className="promotionColumnB">
+          <div
+            className="promotionCell bq"
+            onClick={() => {
+              onPromotionClick("q");
+            }}
+          ></div>
+          <div
+            className="promotionCell bn"
+            onClick={() => {
+              onPromotionClick("n");
+            }}
+          ></div>
+          <div
+            className="promotionCell br"
+            onClick={() => {
+              onPromotionClick("r");
+            }}
+          ></div>
+          <div
+            className="promotionCell bb"
+            onClick={() => {
+              onPromotionClick("b");
+            }}
+          ></div>
         </div>
       )}
     </>

@@ -12,6 +12,10 @@ function ChessBoard() {
   const [moveOptions, setMoveOptions] = useState<number[][]>([]); // array of all of the squares the piece can move to [[row, column],...]
   const [selectedPiece, setSelectedPiece] = useState<number[]>([]); // which piece was selected [row, column]
   const [lastPieceMoved, setLastPieceMoved] = useState<(string | number)[]>([]); // [piece, fromRow, fromColumn, toRow, toColumn]
+  const [promotion, setPromotion] = useState<{
+    row: number;
+    column: number;
+  } | null>(null);
 
   const isSameCapitalisation = (str1: string, str2: string) => {
     if (str1.toUpperCase() === str1 && str2.toUpperCase() === str2) {
@@ -530,26 +534,31 @@ function ChessBoard() {
     rowIndex: number,
     cellIndex: number,
   ) => {
+    // right click
     if (e.button === 2) {
       let tempArrowSquares = [rowIndex, cellIndex];
       setArrowSquares([tempArrowSquares]);
     }
+    // left click
     if (e.button === 0) {
       setSelectedSquares([]);
       setArrowSquares([]);
       setArrows([]);
       setMoveOptions([]);
 
+      // clears the arrows from the canvas
       const canvas = document.getElementById(
         "chessCanvas",
       ) as HTMLCanvasElement;
       const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+      // selects a piece
       if (board[rowIndex][cellIndex] !== "") {
         setSelectedPiece([rowIndex, cellIndex]);
       }
 
+      // moves a piece if the move is valid
       if (isSquareInPieceMoves(rowIndex, cellIndex)) {
         let tempBoard = [...board];
         let piece = board[selectedPiece[0]][selectedPiece[1]];
@@ -580,6 +589,15 @@ function ChessBoard() {
           }
         }
 
+        // promotion
+        if (
+          (piece === "P" && rowIndex === 0) ||
+          (piece === "p" && rowIndex === 7)
+        ) {
+          setPromotion({ row: rowIndex, column: cellIndex });
+        }
+
+        // sets previous move for an-passant and more
         setLastPieceMoved([
           piece,
           selectedPiece[0],
@@ -587,6 +605,8 @@ function ChessBoard() {
           rowIndex,
           cellIndex,
         ]);
+
+        // updates the board
         setBoard(tempBoard);
       }
     }
@@ -869,6 +889,7 @@ function ChessBoard() {
                     handleOnMouseUp(e, rowIndex, cellIndex);
                   }}
                 >
+                  {/* renders column letters */}
                   {rowIndex === 7 && (
                     <div
                       className={
@@ -881,6 +902,7 @@ function ChessBoard() {
                     </div>
                   )}
 
+                  {/* renders row numbers */}
                   {cellIndex === 0 && (
                     <div
                       className={
@@ -893,16 +915,34 @@ function ChessBoard() {
                     </div>
                   )}
 
-                  {cell !== "" && (
-                    <div
-                      className={
-                        cell === cell.toUpperCase()
-                          ? "cell w" + cell.toLowerCase()
-                          : "cell b" + cell.toLowerCase()
-                      }
-                      onClick={() => onPieceClick(rowIndex, cellIndex)}
-                    ></div>
-                  )}
+                  {/*only renders a piece if there is one in the cell*/}
+                  {cell !== "" &&
+                    (promotion === null ||
+                      promotion.row !== rowIndex ||
+                      promotion.column !== cellIndex) && (
+                      <div
+                        className={
+                          cell === cell.toUpperCase()
+                            ? "cell w" + cell.toLowerCase()
+                            : "cell b" + cell.toLowerCase()
+                        }
+                        onClick={() => onPieceClick(rowIndex, cellIndex)}
+                      ></div>
+                    )}
+
+                  {promotion !== null &&
+                    promotion.row === rowIndex &&
+                    promotion.column === cellIndex && (
+                      <div>
+                        <PromotionBox
+                          xPosition={cellIndex}
+                          setBoard={setBoard}
+                          board={board}
+                          pawnColor={rowIndex === 0 ? true : false}
+                          setPromotion={setPromotion}
+                        />
+                      </div>
+                    )}
                 </div>
               ))}
             </div>
@@ -948,12 +988,8 @@ function ChessBoard() {
           "]"}
       </div>
       <div>
-        <PromotionBox
-          xPosition={0}
-          setBoard={setBoard}
-          board={board}
-          pawnColor={true}
-        />
+        {promotion !== null &&
+          "Promotion at: [" + promotion.row + " " + promotion.column + "]"}
       </div>
     </>
   );
