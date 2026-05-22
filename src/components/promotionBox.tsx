@@ -6,6 +6,7 @@ interface Props {
   xPosition: number;
   board: string[][];
   setBoard: React.Dispatch<React.SetStateAction<string[][]>>;
+  setPrevBoard: React.Dispatch<React.SetStateAction<string[][]>>;
   setPromotion: React.Dispatch<
     React.SetStateAction<{ row: number; column: number } | null>
   >;
@@ -16,15 +17,21 @@ function PromotionBox({
   xPosition,
   board,
   setBoard,
+  setPrevBoard,
   setPromotion,
 }: Props) {
   // Function to handle the promotion piece selection
-  let onPromotionClick = (piece: string) => {
-    const promotionRow = pawnColor ? 0 : 7; // Determine the row based on the pawn color
+  let onPromotionClick = (
+    e: React.MouseEvent<HTMLDivElement>,
+    piece: string,
+  ) => {
+    e.stopPropagation(); // Blocks the parent .cell from hearing the click
 
+    const promotionRow = pawnColor ? 0 : 7; // Determine the row based on the pawn color
     // Update the board with the new piece
     let tempBoard = [...board];
     tempBoard[promotionRow][xPosition] = piece;
+    setPrevBoard([...board]);
     setBoard(tempBoard);
 
     // Clear the promotion state to hide the promotion box
@@ -37,26 +44,26 @@ function PromotionBox({
         <div className="promotionColumnW">
           <div
             className="promotionCell wq"
-            onClick={() => {
-              onPromotionClick("Q");
+            onMouseDown={(e) => {
+              onPromotionClick(e, "Q");
             }}
           ></div>
           <div
             className="promotionCell wn"
-            onClick={() => {
-              onPromotionClick("N");
+            onMouseDown={(e) => {
+              onPromotionClick(e, "N");
             }}
           ></div>
           <div
             className="promotionCell wr"
-            onClick={() => {
-              onPromotionClick("R");
+            onMouseDown={(e) => {
+              onPromotionClick(e, "R");
             }}
           ></div>
           <div
             className="promotionCell wb"
-            onClick={() => {
-              onPromotionClick("B");
+            onMouseDown={(e) => {
+              onPromotionClick(e, "B");
             }}
           ></div>
         </div>
@@ -66,26 +73,26 @@ function PromotionBox({
         <div className="promotionColumnB">
           <div
             className="promotionCell bq"
-            onClick={() => {
-              onPromotionClick("q");
+            onMouseDown={(e) => {
+              onPromotionClick(e, "q");
             }}
           ></div>
           <div
             className="promotionCell bn"
-            onClick={() => {
-              onPromotionClick("n");
+            onMouseDown={(e) => {
+              onPromotionClick(e, "n");
             }}
           ></div>
           <div
             className="promotionCell br"
-            onClick={() => {
-              onPromotionClick("r");
+            onMouseDown={(e) => {
+              onPromotionClick(e, "r");
             }}
           ></div>
           <div
             className="promotionCell bb"
-            onClick={() => {
-              onPromotionClick("b");
+            onMouseDown={(e) => {
+              onPromotionClick(e, "b");
             }}
           ></div>
         </div>

@@ -6,6 +6,9 @@ function ChessBoard() {
   const [board, setBoard] = useState<string[][]>(
     Array.from({ length: 8 }, () => Array(8).fill("")),
   );
+  const [prevBoard, setPrevBoard] = useState<string[][]>(
+    Array.from({ length: 8 }, () => Array(8).fill("")),
+  );
   const [selectedSquares, setSelectedSquares] = useState<number[][]>([]);
   const [arrowSquares, setArrowSquares] = useState<number[][]>([]); // [startingSquare, endingSquare] where each square is [row, column]
   const [arrows, setArrows] = useState<number[][][]>([]); // array of arrows where each arrow is [startingSquare, endingSquare] and each square is [row, column]
@@ -488,6 +491,7 @@ function ChessBoard() {
       boardCopy[6][i] = "P";
     }
     setBoard(boardCopy);
+    setPrevBoard(boardCopy);
   };
 
   const handleCellClick = (rowIndex: number, cellIndex: number) => {
@@ -553,6 +557,12 @@ function ChessBoard() {
       const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+      if (promotion !== null) {
+        let temp = [...prevBoard];
+        setBoard(temp);
+        setPromotion(null);
+      }
+
       // selects a piece
       if (board[rowIndex][cellIndex] !== "") {
         setSelectedPiece([rowIndex, cellIndex]);
@@ -560,12 +570,13 @@ function ChessBoard() {
 
       // moves a piece if the move is valid
       if (isSquareInPieceMoves(rowIndex, cellIndex)) {
-        let tempBoard = [...board];
+        let tempBoard = board.map((row) => [...row]);
         let piece = board[selectedPiece[0]][selectedPiece[1]];
         tempBoard[rowIndex][cellIndex] = piece;
         tempBoard[selectedPiece[0]][selectedPiece[1]] = "";
         // an-passant
         if (
+          piece === "P" &&
           lastPieceMoved.length > 0 &&
           lastPieceMoved[0] === "p" &&
           lastPieceMoved[1] === 1 &&
@@ -577,6 +588,7 @@ function ChessBoard() {
           }
         } else {
           if (
+            piece === "p" &&
             lastPieceMoved.length > 0 &&
             lastPieceMoved[0] === "P" &&
             lastPieceMoved[1] === 6 &&
@@ -607,6 +619,7 @@ function ChessBoard() {
         ]);
 
         // updates the board
+        setPrevBoard([...board]);
         setBoard(tempBoard);
       }
     }
@@ -937,6 +950,7 @@ function ChessBoard() {
                         <PromotionBox
                           xPosition={cellIndex}
                           setBoard={setBoard}
+                          setPrevBoard={setPrevBoard}
                           board={board}
                           pawnColor={rowIndex === 0 ? true : false}
                           setPromotion={setPromotion}
