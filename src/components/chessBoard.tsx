@@ -19,6 +19,12 @@ function ChessBoard() {
     row: number;
     column: number;
   } | null>(null);
+  const [castleRights, setCastleRights] = useState<boolean[]>([
+    true,
+    true,
+    true,
+    true,
+  ]); // [white can castle king side, white can castle queen side, black can castle king side, black can castle queen side]
 
   const isSameCapitalisation = (str1: string, str2: string) => {
     if (str1.toUpperCase() === str1 && str2.toUpperCase() === str2) {
@@ -410,6 +416,7 @@ function ChessBoard() {
     }
     // white + black king
     if (piece === "k" || piece === "K") {
+      // normal king moves
       let moves = [];
       for (let i = -1; i < 2; i += 2) {
         for (let j = -1; j < 2; j += 2) {
@@ -444,6 +451,37 @@ function ChessBoard() {
             }
           } else {
             moves.push([row, column + i]);
+          }
+        }
+      }
+
+      // castling moves
+      if (piece === "K") {
+        // white king
+        if (castleRights[0]) {
+          // king side
+          if (board[7][5] === "" && board[7][6] === "") {
+            moves.push([7, 6]);
+          }
+        }
+        if (castleRights[1]) {
+          // queen side
+          if (board[7][1] === "" && board[7][2] === "" && board[7][3] === "") {
+            moves.push([7, 2]);
+          }
+        }
+      } else if (piece === "k") {
+        // black king
+        if (castleRights[2]) {
+          // king side
+          if (board[0][5] === "" && board[0][6] === "") {
+            moves.push([0, 6]);
+          }
+        }
+        if (castleRights[3]) {
+          // queen side
+          if (board[0][1] === "" && board[0][2] === "" && board[0][3] === "") {
+            moves.push([0, 2]);
           }
         }
       }
@@ -572,8 +610,86 @@ function ChessBoard() {
       if (isSquareInPieceMoves(rowIndex, cellIndex)) {
         let tempBoard = board.map((row) => [...row]);
         let piece = board[selectedPiece[0]][selectedPiece[1]];
+
+        // checks for castling moves to remove castling rights accordingly
+        if (piece === "K" || piece === "k") {
+          // castling
+          if (piece === "K") {
+            if (selectedPiece[1] === 4 && cellIndex === 6) {
+              tempBoard[7][5] = "R";
+              tempBoard[7][7] = "";
+              setCastleRights([false, false, castleRights[2], castleRights[3]]);
+            }
+            if (selectedPiece[1] === 4 && cellIndex === 2) {
+              tempBoard[7][3] = "R";
+              tempBoard[7][0] = "";
+              setCastleRights([false, false, castleRights[2], castleRights[3]]);
+            }
+          }
+          if (piece === "k") {
+            if (selectedPiece[1] === 4 && cellIndex === 6) {
+              tempBoard[0][5] = "r";
+              tempBoard[0][7] = "";
+              setCastleRights([castleRights[0], castleRights[1], false, false]);
+            }
+            if (selectedPiece[1] === 4 && cellIndex === 2) {
+              tempBoard[0][3] = "r";
+              tempBoard[0][0] = "";
+              setCastleRights([castleRights[0], castleRights[1], false, false]);
+            }
+          }
+
+          // regular king move removes castling rights
+          if (piece === "K") {
+            setCastleRights([false, false, castleRights[2], castleRights[3]]);
+          }
+          if (piece === "k") {
+            setCastleRights([castleRights[0], castleRights[1], false, false]);
+          }
+        } else if (piece === "R" || piece === "r") {
+          // removes castling rights when rook is moved
+          if (piece === "R") {
+            if (selectedPiece[0] === 7 && selectedPiece[1] === 0) {
+              setCastleRights([
+                castleRights[0],
+                false,
+                castleRights[2],
+                castleRights[3],
+              ]);
+            }
+            if (selectedPiece[0] === 7 && selectedPiece[1] === 7) {
+              setCastleRights([
+                false,
+                castleRights[1],
+                castleRights[2],
+                castleRights[3],
+              ]);
+            }
+          }
+          if (piece === "r") {
+            if (selectedPiece[0] === 0 && selectedPiece[1] === 0) {
+              setCastleRights([
+                castleRights[0],
+                castleRights[1],
+                castleRights[2],
+                false,
+              ]);
+            }
+            if (selectedPiece[0] === 0 && selectedPiece[1] === 7) {
+              setCastleRights([
+                castleRights[0],
+                castleRights[1],
+                false,
+                castleRights[3],
+              ]);
+            }
+          }
+        }
+
+        // moves the piece
         tempBoard[rowIndex][cellIndex] = piece;
         tempBoard[selectedPiece[0]][selectedPiece[1]] = "";
+
         // an-passant
         if (
           piece === "P" &&
