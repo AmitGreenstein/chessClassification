@@ -39,8 +39,9 @@ function ChessBoard() {
 
     return false;
   };
-  // returns an array of possible moves for a piece taking into account if their actually legal or not
-  const pieceMoves = (piece: string, row: number, column: number) => {
+
+  // returns an array of possible moves for a supportingh piece(everything except kings) taking into account if their actually legal or not
+  const supPieceMoves = (piece: string, row: number, column: number) => {
     // white pawn
     if (piece === "P") {
       let moves = [];
@@ -53,35 +54,6 @@ function ChessBoard() {
           row === 6
         ) {
           moves.push([row - 2, column]);
-        }
-      }
-      // white pawn capture moves
-      if (row - 1 >= 0 && row - 1 < 8) {
-        if (
-          column - 1 >= 0 &&
-          column - 1 < 8 &&
-          ((board[row - 1][column - 1] !== "" &&
-            !isSameCapitalisation(piece, board[row - 1][column - 1])) ||
-            (lastPieceMoved[0] === "p" &&
-              lastPieceMoved[1] === 1 &&
-              lastPieceMoved[3] === 3 &&
-              row === 3 &&
-              lastPieceMoved[4] === column - 1))
-        ) {
-          moves.push([row - 1, column - 1]);
-        }
-        if (
-          column + 1 >= 0 &&
-          column + 1 < 8 &&
-          ((board[row - 1][column + 1] !== "" &&
-            !isSameCapitalisation(piece, board[row - 1][column + 1])) ||
-            (lastPieceMoved[0] === "p" &&
-              lastPieceMoved[1] === 1 &&
-              lastPieceMoved[3] === 3 &&
-              row === 3 &&
-              lastPieceMoved[4] === column + 1))
-        ) {
-          moves.push([row - 1, column + 1]);
         }
       }
       return moves;
@@ -98,35 +70,6 @@ function ChessBoard() {
           row === 1
         ) {
           moves.push([row + 2, column]);
-        }
-      }
-      // black pawn capture moves
-      if (row + 1 >= 0 && row + 1 < 8) {
-        if (
-          column - 1 >= 0 &&
-          column - 1 < 8 &&
-          ((board[row + 1][column - 1] !== "" &&
-            !isSameCapitalisation(piece, board[row + 1][column - 1])) ||
-            (lastPieceMoved[0] === "P" &&
-              lastPieceMoved[1] === 6 &&
-              lastPieceMoved[3] === 4 &&
-              row === 4 &&
-              lastPieceMoved[4] === column - 1))
-        ) {
-          moves.push([row + 1, column - 1]);
-        }
-        if (
-          column + 1 >= 0 &&
-          column + 1 < 8 &&
-          ((board[row + 1][column + 1] !== "" &&
-            !isSameCapitalisation(piece, board[row + 1][column + 1])) ||
-            (lastPieceMoved[0] === "P" &&
-              lastPieceMoved[1] === 6 &&
-              lastPieceMoved[3] === 4 &&
-              row === 4 &&
-              lastPieceMoved[4] === column + 1))
-        ) {
-          moves.push([row + 1, column + 1]);
         }
       }
       return moves;
@@ -416,76 +359,226 @@ function ChessBoard() {
     }
     // white + black king
     if (piece === "k" || piece === "K") {
-      // normal king moves
-      let moves = [];
-      for (let i = -1; i < 2; i += 2) {
-        for (let j = -1; j < 2; j += 2) {
-          if (
-            row + i >= 0 &&
-            row + i < 8 &&
-            column + j >= 0 &&
-            column + j < 8
-          ) {
-            if (board[row + i][column + j] !== "") {
-              if (!isSameCapitalisation(piece, board[row + i][column + j])) {
-                moves.push([row + i, column + j]);
-              }
-            } else {
-              moves.push([row + i, column + j]);
-            }
-          }
-        }
-        if (row + i >= 0 && row + i < 8) {
-          if (board[row + i][column] !== "") {
-            if (!isSameCapitalisation(piece, board[row + i][column])) {
-              moves.push([row + i, column]);
-            }
-          } else {
-            moves.push([row + i, column]);
-          }
-        }
-        if (column + i >= 0 && column + i < 8) {
-          if (board[row][column + i] !== "") {
-            if (!isSameCapitalisation(piece, board[row][column + i])) {
-              moves.push([row, column + i]);
-            }
-          } else {
-            moves.push([row, column + i]);
-          }
-        }
-      }
+    }
+    return [[]];
+  };
 
-      // castling moves
-      if (piece === "K") {
-        // white king
-        if (castleRights[0]) {
-          // king side
-          if (board[7][5] === "" && board[7][6] === "") {
-            moves.push([7, 6]);
-          }
+  // returns an array of possible moves for the pawn in the attacking way(taking an-passant into acount)
+  const getAtackingMoves = (
+    piece: string,
+    row: number,
+    column: number,
+    isCheckingForThreats: boolean = false,
+  ) => {
+    if (piece === "P") {
+      let moves = [];
+      // white pawn capture moves
+      if (row - 1 >= 0 && row - 1 < 8) {
+        if (
+          column - 1 >= 0 &&
+          column - 1 < 8 &&
+          ((board[row - 1][column - 1] !== "" &&
+            !isSameCapitalisation(piece, board[row - 1][column - 1])) ||
+            (lastPieceMoved[0] === "p" &&
+              lastPieceMoved[1] === 1 &&
+              lastPieceMoved[3] === 3 &&
+              row === 3 &&
+              lastPieceMoved[4] === column - 1))
+        ) {
+          moves.push([row - 1, column - 1]);
         }
-        if (castleRights[1]) {
-          // queen side
-          if (board[7][1] === "" && board[7][2] === "" && board[7][3] === "") {
-            moves.push([7, 2]);
-          }
-        }
-      } else if (piece === "k") {
-        // black king
-        if (castleRights[2]) {
-          // king side
-          if (board[0][5] === "" && board[0][6] === "") {
-            moves.push([0, 6]);
-          }
-        }
-        if (castleRights[3]) {
-          // queen side
-          if (board[0][1] === "" && board[0][2] === "" && board[0][3] === "") {
-            moves.push([0, 2]);
-          }
+        if (
+          column + 1 >= 0 &&
+          column + 1 < 8 &&
+          ((board[row - 1][column + 1] !== "" &&
+            !isSameCapitalisation(piece, board[row - 1][column + 1])) ||
+            (lastPieceMoved[0] === "p" &&
+              lastPieceMoved[1] === 1 &&
+              lastPieceMoved[3] === 3 &&
+              row === 3 &&
+              lastPieceMoved[4] === column + 1))
+        ) {
+          moves.push([row - 1, column + 1]);
         }
       }
       return moves;
+    }
+    if (piece === "p") {
+      let moves = [];
+      // black pawn capture moves
+      if (row + 1 >= 0 && row + 1 < 8) {
+        if (
+          column - 1 >= 0 &&
+          column - 1 < 8 &&
+          (isCheckingForThreats === true ||
+            (board[row + 1][column - 1] !== "" &&
+              !isSameCapitalisation(piece, board[row + 1][column - 1])) ||
+            (lastPieceMoved[0] === "P" &&
+              lastPieceMoved[1] === 6 &&
+              lastPieceMoved[3] === 4 &&
+              row === 4 &&
+              lastPieceMoved[4] === column - 1))
+        ) {
+          moves.push([row + 1, column - 1]);
+        }
+        if (
+          column + 1 >= 0 &&
+          column + 1 < 8 &&
+          (isCheckingForThreats === true ||
+            (board[row + 1][column + 1] !== "" &&
+              !isSameCapitalisation(piece, board[row + 1][column + 1])) ||
+            (lastPieceMoved[0] === "P" &&
+              lastPieceMoved[1] === 6 &&
+              lastPieceMoved[3] === 4 &&
+              row === 4 &&
+              lastPieceMoved[4] === column + 1))
+        ) {
+          moves.push([row + 1, column + 1]);
+        }
+      }
+      return moves;
+    }
+    return [];
+  };
+
+  const getKingMoves = (piece: string, row: number, column: number) => {
+    // normal king moves
+    let moves = [];
+    for (let i = -1; i < 2; i += 2) {
+      for (let j = -1; j < 2; j += 2) {
+        if (row + i >= 0 && row + i < 8 && column + j >= 0 && column + j < 8) {
+          if (board[row + i][column + j] !== "") {
+            if (!isSameCapitalisation(piece, board[row + i][column + j])) {
+              moves.push([row + i, column + j]);
+            }
+          } else {
+            moves.push([row + i, column + j]);
+          }
+        }
+      }
+      if (row + i >= 0 && row + i < 8) {
+        if (board[row + i][column] !== "") {
+          if (!isSameCapitalisation(piece, board[row + i][column])) {
+            moves.push([row + i, column]);
+          }
+        } else {
+          moves.push([row + i, column]);
+        }
+      }
+      if (column + i >= 0 && column + i < 8) {
+        if (board[row][column + i] !== "") {
+          if (!isSameCapitalisation(piece, board[row][column + i])) {
+            moves.push([row, column + i]);
+          }
+        } else {
+          moves.push([row, column + i]);
+        }
+      }
+    }
+
+    // castling moves
+    if (piece === "K") {
+      // white king
+      if (castleRights[0]) {
+        // king side
+        if (board[7][5] === "" && board[7][6] === "") {
+          moves.push([7, 6]);
+        }
+      }
+      if (castleRights[1]) {
+        // queen side
+        if (board[7][1] === "" && board[7][2] === "" && board[7][3] === "") {
+          moves.push([7, 2]);
+        }
+      }
+    } else if (piece === "k") {
+      // black king
+      if (castleRights[2]) {
+        // king side
+        if (board[0][5] === "" && board[0][6] === "") {
+          moves.push([0, 6]);
+        }
+      }
+      if (castleRights[3]) {
+        // queen side
+        if (board[0][1] === "" && board[0][2] === "" && board[0][3] === "") {
+          moves.push([0, 2]);
+        }
+      }
+    }
+    return moves;
+  };
+
+  // checks if a square is threatened by the opponent's pieces, used for checking if king is in check and if castling moves are legal
+  // team is 0 for white and 1 for black and is the opponent team that is threatening the square(if checking for white then team is black)
+  const isSquareThreatened = (row: number, column: number, oppTeam: number) => {
+    const getPieceTeam = (piece: string) => {
+      if (piece.toUpperCase() === piece) {
+        return 0;
+      }
+      return 1;
+    };
+    const isIncluded = (move: number[]) =>
+      move[0] === row && move[1] === column;
+    let piece = "";
+    let tempMoves = [];
+    for (let i = 0; i < 8; i++) {
+      for (let j = 0; j < 8; j++) {
+        piece = board[i][j];
+        if (
+          piece !== "" &&
+          getPieceTeam(piece) === oppTeam &&
+          !(i == row && j === column)
+        ) {
+          if (piece.toLowerCase() === "k") {
+            tempMoves = getKingMoves(piece, i, j);
+            if (tempMoves.some(isIncluded)) {
+              return true;
+            }
+          } else {
+            if (piece.toLowerCase() !== "p") {
+              tempMoves = supPieceMoves(piece, i, j);
+              if (tempMoves.some(isIncluded)) {
+                return true;
+              }
+            }
+            tempMoves = getAtackingMoves(piece, i, j, true);
+            if (tempMoves.some(isIncluded)) {
+              return true;
+            }
+          }
+        }
+      }
+    }
+    return false;
+  };
+
+  // returns an array of possible moves for a piece taking into account if their actually legal or not
+  const pieceMoves = (piece: string, row: number, column: number) => {
+    if (
+      piece.toLowerCase() === "p" ||
+      piece.toLowerCase() === "n" ||
+      piece.toLowerCase() === "b" ||
+      piece.toLowerCase() === "r" ||
+      piece.toLowerCase() === "q"
+    ) {
+      if (piece.toLowerCase() === "p") {
+        return getAtackingMoves(piece, row, column).concat(
+          supPieceMoves(piece, row, column),
+        );
+      }
+      return supPieceMoves(piece, row, column);
+    }
+    if (piece.toLowerCase() === "k") {
+      let moves = getKingMoves(piece, row, column);
+      let legalMoves = [];
+      let oppTeam = piece.toUpperCase() === piece ? 1 : 0;
+      for (let i = 0; i < moves.length; i++) {
+        if (!isSquareThreatened(moves[i][0], moves[i][1], oppTeam)) {
+          legalMoves.push(moves[i]);
+        }
+      }
+      return legalMoves;
     }
     return [[]];
   };

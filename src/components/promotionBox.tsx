@@ -1,5 +1,4 @@
 import "../cssComponents/promotionBoxCss.css";
-import { useState } from "react";
 
 interface Props {
   pawnColor: boolean; //true for white, false for black
