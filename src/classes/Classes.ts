@@ -172,4 +172,137 @@ class Rook extends Piece{
     }
 }
 
-export {Square , Piece, Pawn, Rook};
+class Knight extends Piece{
+    public constructor(column: number, row: number, team: boolean){
+        super(column, row, team);
+        if (team){ //white knight
+            this.char = "N";
+        }
+        else{ //black knight
+            this.char = "n";
+        }
+    }
+
+    public GetMoveOptions(board: Square[][]): number[][]{
+        let moves: number[][] = [];
+        let knightMoves = [
+            [2, 1],
+            [2, -1],
+            [-2, 1],
+            [-2, -1],
+            [1, 2],
+            [1, -2],
+            [-1, 2],
+            [-1, -2],
+        ];
+        for (let [dx, dy] of knightMoves) {
+            let newX = this.column + dx;
+            let newY = this.row + dy;
+            if (newX >= 0 && newX < 8 && newY >= 0 && newY < 8 && !(board[newY][newX] instanceof Piece && board[newY][newX].team === this.team)) {
+                moves.push([newY, newX]);
+            }
+        }
+        return moves;
+    }
+}
+
+class Bishop extends Piece{
+    public constructor(column: number, row: number, team: boolean){
+        super(column, row, team);
+        if (team){ //white bishop 
+            this.char = "B";
+        }
+        else{ //black bishop
+            this.char = "b";
+        }
+    }
+
+    public GetMoveOptions(board: Square[][]): number[][]{
+        let moves: number[][] = [];
+        moves = moves.concat(this.GetStraightLineMoves(board, 1, 1)); //diagonal down-right
+        moves = moves.concat(this.GetStraightLineMoves(board, -1, 1)); //diagonal down-left
+        moves = moves.concat(this.GetStraightLineMoves(board, 1, -1)); //diagonal up-right
+        moves = moves.concat(this.GetStraightLineMoves(board, -1, -1)); //diagonal up-left
+        return moves;    
+    }
+}
+
+class Queen extends Piece{
+    public constructor(column: number, row: number, team: boolean){
+        super(column, row, team);
+        if (team){ //white queen
+            this.char = "Q";
+        }
+        else{ //black queen
+            this.char = "q";
+        }
+    }
+
+    public GetMoveOptions(board: Square[][]): number[][]{
+        let moves: number[][] = [];
+        moves = moves.concat(this.GetStraightLineMoves(board, 1, 0)); //right
+        moves = moves.concat(this.GetStraightLineMoves(board, -1, 0)); //left
+        moves = moves.concat(this.GetStraightLineMoves(board, 0, 1)); //down
+        moves = moves.concat(this.GetStraightLineMoves(board, 0, -1)); //up
+        moves = moves.concat(this.GetStraightLineMoves(board, 1, 1)); //diagonal down-right
+        moves = moves.concat(this.GetStraightLineMoves(board, -1, 1)); //diagonal down-left
+        moves = moves.concat(this.GetStraightLineMoves(board, 1, -1)); //diagonal up-right
+        moves = moves.concat(this.GetStraightLineMoves(board, -1, -1)); //diagonal up-left
+        return moves;
+    }
+}
+
+class King extends Piece{
+    private _hasMoved: boolean;
+
+    public constructor(column: number, row: number, team: boolean){
+        super(column, row, team);
+        if (team){ //white king
+            this.char = "K";
+        }
+        else{ //black king
+            this.char = "k";
+        }
+        this._hasMoved = false;
+    }
+
+    set hasMoved(hasMoved: boolean){
+        this._hasMoved = hasMoved;
+    }
+    get hasMoved(){
+        return this._hasMoved;
+    }
+
+    public GetMoveOptions(board: Square[][]): number[][]{
+        let moves: number[][] = [];
+        
+        // Regular king moves
+        let kingMoves = [
+            [1, 0], // down
+            [-1, 0], // up
+            [0, 1], // right
+            [0, -1], // left
+            [1, 1], // down-right
+            [1, -1], // down-left
+            [-1, 1], // up-right
+            [-1, -1], // up-left
+        ]
+
+        for (let [dx, dy] of kingMoves) {
+            let newX = this.column + dx;
+            let newY = this.row + dy;
+            if (newX >= 0 && newX < 8 && newY >= 0 && newY < 8 && !(board[newY][newX] instanceof Piece && board[newY][newX].team === this.team)) {
+                moves.push([newY, newX]);
+            }
+        }
+
+
+        // Castling moves
+        
+
+
+        return moves;
+    }
+}
+
+export {Square , Piece, Pawn, Rook, Knight ,Bishop, Queen, King};
