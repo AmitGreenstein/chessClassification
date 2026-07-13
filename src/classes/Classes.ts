@@ -9,6 +9,19 @@ class Square{
         this._char = char;
     }
 
+    // This function checks if the square is threatened by any of the enemy pieces
+    public IsSquareThreatened(enemyPieces: Piece[], board: Square[][], team: boolean): boolean{
+        for (let piece of enemyPieces){
+            let moves = piece.GetMoveOptions(board);
+            for (let move of moves){
+                if (move[0] === this.row && move[1] === this.column){
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     set char(char: string){
         this._char = char;
     }
@@ -37,7 +50,6 @@ class Piece extends Square{
         super(column, row);
         this._team = team;
     }
-
     
     set team(team: boolean){
         this._team = team;
@@ -70,6 +82,11 @@ class Piece extends Square{
         return moves;
     }
 
+    // This function is overridden in the child classes
+    public GetMoveOptions(board: Square[][]): number[][]{
+        let moves: number[][] = [];
+        return moves;
+    }
 }
 
 // isFirstMove needs to be changed in chessBoard.ts when the pawn moves for the first time
@@ -141,6 +158,7 @@ class Pawn extends Piece{
     }
 }
 
+// hasMoved needs to be changed in chessBoard.ts when the rook moves for the first time
 class Rook extends Piece{
     private _hasMoved: boolean;
 
@@ -252,6 +270,7 @@ class Queen extends Piece{
     }
 }
 
+// hasMoved needs to be changed in chessBoard.ts when the king moves for the first time
 class King extends Piece{
     private _hasMoved: boolean;
 
@@ -272,6 +291,7 @@ class King extends Piece{
     get hasMoved(){
         return this._hasMoved;
     }
+
 
     public GetMoveOptions(board: Square[][]): number[][]{
         let moves: number[][] = [];
@@ -298,7 +318,7 @@ class King extends Piece{
 
 
         // Castling moves
-        
+        // castling can only occur if the king has not moved, the rook has not moved, and there are no pieces between them and the squares the king and the rook move to are not threatened + the king isnt thrratened
 
 
         return moves;
