@@ -10,7 +10,7 @@ class Square{
     }
 
     // This function checks if the square is threatened by any of the enemy pieces
-    public IsSquareThreatened(enemyPieces: Piece[], board: Square[][], team: boolean): boolean{
+    public IsSquareThreatened(enemyPieces: Piece[], board: Square[][]): boolean{
         for (let piece of enemyPieces){
             let moves = piece.GetMoveOptions(board);
             for (let move of moves){
@@ -83,8 +83,8 @@ class Piece extends Square{
     }
 
     // This function is overridden in the child classes
-    public GetMoveOptions(board: Square[][]): number[][]{
-        let moves: number[][] = [];
+    public GetMoveOptions(board: Square[][], _enemyPieces: Piece[] = []): number[][]{
+        let moves: number[][] = [[board[this.row][this.column].row, board[this.row][this.column].column]];
         return moves;
     }
 }
@@ -159,6 +159,8 @@ class Pawn extends Piece{
 }
 
 // hasMoved needs to be changed in chessBoard.ts when the rook moves for the first time
+// in promotion to rook, hasMoved needs to be set to true, so that the rook cannot castle
+// on castling, the rook needs to be moved manualy (which is different from normal moves because its a "king" move)
 class Rook extends Piece{
     private _hasMoved: boolean;
 
@@ -293,7 +295,7 @@ class King extends Piece{
     }
 
 
-    public GetMoveOptions(board: Square[][]): number[][]{
+    public GetMoveOptions(board: Square[][], enemyPieces: Piece[]): number[][]{
         let moves: number[][] = [];
         
         // Regular king moves
@@ -318,8 +320,32 @@ class King extends Piece{
 
 
         // Castling moves
-        // castling can only occur if the king has not moved, the rook has not moved, and there are no pieces between them and the squares the king and the rook move to are not threatened + the king isnt thrratened
+        if (!this.hasMoved && !board[this.row][this.column].IsSquareThreatened(enemyPieces, board)) {
+            let rookQueenSide = board[this.row][0];
+            let rookKingSide = board[this.row][7];
+            
+            // queenside castling
+            if (rookQueenSide instanceof Rook && !rookQueenSide.hasMoved) {
+                // checks if the squares between the king and the rook are empty
+                if (board[this.row][1].char === "" && board[this.row][2].char === "" && board[this.row][3].char === "") {
+                    // checks if the squares the king and rook move to are not threatened
+                    if (!board[this.row][2].IsSquareThreatened(enemyPieces, board) && !board[this.row][3].IsSquareThreatened(enemyPieces, board)) {
+                        moves.push([this.row, 2]); // queenside castling
+                    }
+                }
 
+            }
+            // kingside castling
+            if (rookKingSide instanceof Rook && !rookKingSide.hasMoved) {
+                // checks if the squares between the king and the rook are empty
+                if (board[this.row][5].char === "" && board[this.row][6].char === "") {
+                    // checks if the squares the king and rook move to are not threatened
+                    if (!board[this.row][5].IsSquareThreatened(enemyPieces, board) && !board[this.row][6].IsSquareThreatened(enemyPieces, board)) {
+                        moves.push([this.row, 6]);
+                    }
+                }
+            }
+        }
 
         return moves;
     }
