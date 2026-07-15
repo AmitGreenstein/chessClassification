@@ -8,7 +8,7 @@ class Square{
         this._row = row;
         this._char = char;
     }
-
+    
     // This function checks if the square is threatened by any of the enemy pieces
     public IsSquareThreatened(enemyPieces: Piece[], board: Square[][]): boolean{
         for (let piece of enemyPieces){
