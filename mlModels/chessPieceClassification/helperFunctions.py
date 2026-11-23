@@ -1,6 +1,6 @@
 import numpy as np
 from pathlib import Path
-from chessClassificationModel import ChessClassificationModel1
+from mlModels.chessPieceClassification.chessClassificationModel import ChessClassificationModel1
 from ultralytics import YOLO
 import torch
 import cv2
@@ -22,7 +22,7 @@ def Board_to_FEN(board):
         FEN_notation += char
     if count != 0:
       FEN_notation += str(count)
-    FEN_notation += '-'
+    FEN_notation += '/'
   return FEN_notation[:-1]
 
 def FEN_To_Board(FEN_notation):
@@ -30,7 +30,7 @@ def FEN_To_Board(FEN_notation):
   takes FEN notation and creates a board in the form of a 2D array
   """
   board = []
-  lines = FEN_notation.split('-')
+  lines = FEN_notation.split('/')
 
   # creating the board
   for line in lines:
@@ -53,7 +53,7 @@ def Position_in_board_o_coordinates(row, column, height, width):
   columnCord = column * (width / 8)
   return int(rowCord), int(columnCord)
 
-def board_to_squares(img_array, FEN_notation_of_board = "rnbqkbnr-pppppppp-8-8-8-8-PPPPPPPP-RNBQKBNR"):
+def board_to_squares(img_array, FEN_notation_of_board = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"):
   """
   Returns an numpy array of length 64 containing square_img_array and a numpy array of length 64 containing the piece char
   """
@@ -123,5 +123,7 @@ def get_board_from_image(img_array: np.ndarray | None,class_names: list, board_m
 
       # Return the FEN notation of the board
       return Board_to_FEN(board)
+  else:
+    return None  # No bounding boxes detected
         
 
