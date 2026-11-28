@@ -1,13 +1,18 @@
 import { useState, useRef, useEffect } from "react";
 
 function ShareScreenButton() {
+  const [boardImage, setBoardImage] = useState<string | null>(null);
   const [isSharing, setIsSharing] = useState(false);
   const [screenshots, setScreenshots] = useState([]);
   const SCREENSHOT_INTERVAL = 5000; // 5 seconds
 
+  // screenshot refs
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  // move evaluation refs
+  const evaluationCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const handleStartSharing = async () => {
     try {
@@ -34,7 +39,6 @@ function ShareScreenButton() {
       console.error("Screen share cancelled or failed:", error);
     }
   };
-
   const stopScreenShare = () => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
@@ -45,7 +49,6 @@ function ShareScreenButton() {
     }
     setIsSharing(false);
   };
-
   const handleTakeScreenshot = () => {
     const video = videoRef.current;
     const canvas = canvasRef.current;
@@ -79,12 +82,12 @@ function ShareScreenButton() {
         // 3. Unpack the JSON dictionary returned by FastAPI
         const data = await response.json();
         data.fen && console.log("Updated FEN from server:", data.fen);
+        data.board_image && setBoardImage(data.board_image);
       },
       "image/jpeg",
       0.8,
     );
   };
-
   const handleVideoPip = async () => {
     if (!videoRef.current) return;
     try {
@@ -112,6 +115,34 @@ function ShareScreenButton() {
     return () => clearInterval(interval);
   }, [isSharing]);
 
+  useEffect(() => {
+    if (!boardImage || !evaluationCanvasRef.current) return;
+
+    const canvas = evaluationCanvasRef.current;
+    const ctx = canvas.getContext("2d");
+
+    if (!ctx) return;
+
+    const img = new Image();
+    img.onload = () => {
+      // Match canvas resolution to the cropped board image
+      canvas.width = img.width;
+      canvas.height = img.height;
+
+      // Paint the Base64 board image onto the canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+
+      // 3. Paint custom overlays on top (e.g., highlighting a move)
+      /*if (bestMove && bestMove.length >= 4) {
+        drawMoveOverlay(ctx, bestMove, canvas.width, canvas.height);
+      }*/
+    };
+
+    // Assigning the Base64 string directly works natively
+    img.src = boardImage;
+  }, [boardImage]);
+
   // Cleanup on unmount
   useEffect(() => {
     return () => stopScreenShare();
@@ -136,13 +167,22 @@ function ShareScreenButton() {
             style={{
               width: "400px",
               border: "1px solid #ccc",
-              display: "none",
+              display: isSharing ? "block" : "none",
             }}
           />
         </div>
 
+        {boardImage && (
+          <div>
+            <h3>USER SHOWN BOARD</h3>
+          </div>
+        )}
+
         {/* canvas for drawing and exporting frames*/}
-        <canvas ref={canvasRef} style={{ display: "none" }} />
+        <canvas id="videoCanvas" ref={canvasRef} style={{ display: "none" }} />
+
+        {/* canvas for showing the user their move's accuracy */}
+        <canvas id="evaluationCanvas" ref={evaluationCanvasRef} />
       </div>
     </>
   );

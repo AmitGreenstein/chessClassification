@@ -12,15 +12,12 @@ def get_move(past_fen, current_fen):
         str: The move made in UCI format, or None if no move was made.
     """
     past_board = chess.Board(past_fen)
-    current_board = chess.Board(current_fen)
-
-    # Generate all legal moves from the past position
-    legal_moves = list(past_board.legal_moves)
+    target_board_fen = current_fen.split(' ')[0]
 
     # Check which move leads to the current position
-    for move in legal_moves:
+    for move in past_board.legal_moves:
         past_board.push(move)
-        if past_board.fen() == current_fen:
+        if past_board.board_fen() == target_board_fen:
             return move.uci()  # Return the move in UCI format
         past_board.pop()  # Undo the move
 
@@ -34,3 +31,9 @@ def get_new_fen(past_fen, board_fen):
     split_fen[0] = board_fen
     new_fen = ' '.join(split_fen)
     return new_fen
+
+def get_move_position(move):
+    # Get the square index from the move
+    square = chess.parse_square(move[2:4])
+    return square
+
