@@ -32,6 +32,7 @@ def get_new_fen(past_fen, board_fen):
     new_fen = ' '.join(split_fen)
     return new_fen
 
+
 def get_move_position(move):
     # Get the square index from the move
     square = chess.parse_square(move[2:4])

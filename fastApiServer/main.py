@@ -34,12 +34,14 @@ app.add_middleware(
 )
 
 # Load the board finder model
-board_model = YOLO(r"C:\Users\User\Desktop\projects\chessClassification\mlModels\boardDetector\bestYoloWeights.pt")
+#board_model = YOLO(r"C:\Users\User\Desktop\projects\chessClassification\mlModels\boardDetector\bestYoloWeights.pt")
+board_model = YOLO(r"C:\Users\AmitGreenstein\Desktop\ChessProjButFromWork\chessClassification\mlModels\boardDetector\bestYoloWeights.pt")
 
 # Load the chess piece classification model
 class_names = sorted(['K', 'k', 'Q', 'q', 'R', 'r', 'B', 'b', 'N', 'n', 'P', 'p', 'Empty'])
 device = "cuda" if torch.cuda.is_available() else "cpu"
-FEN_MODEL_PATH = Path(r"C:\Users\User\Desktop\projects\test_Playwright\ChessPiecePrediction\modelDict\chess_classification_model_2.pth")
+#FEN_MODEL_PATH = Path(r"C:\Users\User\Desktop\projects\test_Playwright\ChessPiecePrediction\modelDict\chess_classification_model_2.pth")
+FEN_MODEL_PATH = Path(r"C:\Users\AmitGreenstein\Desktop\ChessProjButFromWork\chessClassification\mlModels\chessPieceClassification\modelDict\chess_classification_model_2.pth")
 fen_model = ChessClassificationModel1(
     input_shape=3,
     hidden_units=12,
@@ -51,7 +53,8 @@ fen_model.load_state_dict(
 
 
 # Load the chess engine
-ENGINE_PATH = r"C:\Users\User\Desktop\projects\chessClassification\fastApiServer\stockfish-windows-x86-64-universal.exe"
+#ENGINE_PATH = r"C:\Users\User\Desktop\projects\chessClassification\fastApiServer\stockfish-windows-x86-64-universal.exe"
+ENGINE_PATH = r"C:\Users\AmitGreenstein\Desktop\ChessProjButFromWork\chessClassification\fastApiServer\stockfish-windows-x86-64-universal.exe"
 #engine = chess.engine.SimpleEngine.popen_uci(ENGINE_PATH)
 stockfish = Stockfish(ENGINE_PATH)
 stockfish.set_depth(20)

@@ -1,18 +1,17 @@
 import { useState, useRef, useEffect } from "react";
 
-function ShareScreenButton() {
-  const [boardImage, setBoardImage] = useState<string | null>(null);
+interface Props {
+    videoRef: { current: HTMLVideoElement | null };
+    streamRef: { current: MediaStream | null };
+    canvasRef: { current: HTMLCanvasElement | null };
+    boardImage: string | null;
+    setBoardImage: React.Dispatch<React.SetStateAction<string | null>>;
+}
+
+function ShareScreenButton({ videoRef, streamRef, canvasRef, boardImage, setBoardImage }: Props) {
   const [isSharing, setIsSharing] = useState(false);
   const [screenshots, setScreenshots] = useState([]);
   const SCREENSHOT_INTERVAL = 5000; // 5 seconds
-
-  // screenshot refs
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  // move evaluation refs
-  const evaluationCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const handleStartSharing = async () => {
     try {
@@ -88,18 +87,7 @@ function ShareScreenButton() {
       0.8,
     );
   };
-  const handleVideoPip = async () => {
-    if (!videoRef.current) return;
-    try {
-      if (document.pictureInPictureElement) {
-        await document.exitPictureInPicture();
-      } else {
-        await videoRef.current.requestPictureInPicture();
-      }
-    } catch (error) {
-      console.error("Error entering Picture-in-Picture mode:", error);
-    }
-  };
+  
 
   // Take screenshots at regular intervals while sharing
   useEffect(() => {
@@ -114,34 +102,6 @@ function ShareScreenButton() {
 
     return () => clearInterval(interval);
   }, [isSharing]);
-
-  useEffect(() => {
-    if (!boardImage || !evaluationCanvasRef.current) return;
-
-    const canvas = evaluationCanvasRef.current;
-    const ctx = canvas.getContext("2d");
-
-    if (!ctx) return;
-
-    const img = new Image();
-    img.onload = () => {
-      // Match canvas resolution to the cropped board image
-      canvas.width = img.width;
-      canvas.height = img.height;
-
-      // Paint the Base64 board image onto the canvas
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0);
-
-      // 3. Paint custom overlays on top (e.g., highlighting a move)
-      /*if (bestMove && bestMove.length >= 4) {
-        drawMoveOverlay(ctx, bestMove, canvas.width, canvas.height);
-      }*/
-    };
-
-    // Assigning the Base64 string directly works natively
-    img.src = boardImage;
-  }, [boardImage]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -180,9 +140,6 @@ function ShareScreenButton() {
 
         {/* canvas for drawing and exporting frames*/}
         <canvas id="videoCanvas" ref={canvasRef} style={{ display: "none" }} />
-
-        {/* canvas for showing the user their move's accuracy */}
-        <canvas id="evaluationCanvas" ref={evaluationCanvasRef} />
       </div>
     </>
   );
