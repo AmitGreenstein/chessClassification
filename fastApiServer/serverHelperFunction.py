@@ -1,3 +1,4 @@
+import math
 import chess
 
 def get_move(past_fen, current_fen):
@@ -38,3 +39,56 @@ def get_move_position(move):
     square = chess.parse_square(move[2:4])
     return square
 
+def get_expected_points_from_mate(evaluation, isWhite):
+    if evaluation['type'] == 'mate':
+            if isWhite:
+                if evaluation['value'] > 0:
+                    return 1
+                else:
+                    return 0
+            else:
+                if evaluation['value'] < 0:
+                    return 1
+                else:
+                    return 0
+
+def get_expected_points(evaluation, isWhite):
+    if evaluation['type'] == 'mate':
+        return get_expected_points_from_mate(evaluation, isWhite)
+
+    cp = evaluation['value']
+    if isWhite:
+        return get_win_precentage(cp) / 100
+    
+    return get_win_precentage(-cp) / 100
+
+def get_win_precentage(cp: float):
+    """
+    Calculate the expected win percentage based on centipawn evaluation.
+    Args:
+        cp (float): The centipawn evaluation.
+    """
+    return 50 + 50 * (2 / (1 + math.exp(-0.00368208 * cp)) - 1)
+
+def get_difference_in_evaluation(move, isWhite):
+    global board, recent_move_position, stockfish
+    if recent_move_position is None:
+        raise None
+    
+    stockfish.set_fen_position(board.fen())
+    evaluation = stockfish.get_evaluation()
+
+    if evaluation['type'] == 'mate':
+        evaluation = get_expected_points_from_mate(evaluation, isWhite)
+    else:
+        evaluation = evaluation['value']
+
+    future_board = board.copy()
+    future_board.push_uci(move)
+    stockfish.set_fen_position(future_board.fen())
+    future_evaluation = stockfish.get_evaluation()
+
+
+    return abs(future_evaluation['value'] - evaluation['value'])
+    
+    

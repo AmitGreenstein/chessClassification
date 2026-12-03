@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 
 interface Props {
     videoRef: { current: HTMLVideoElement | null };
@@ -6,11 +6,11 @@ interface Props {
     canvasRef: { current: HTMLCanvasElement | null };
     boardImage: string | null;
     setBoardImage: React.Dispatch<React.SetStateAction<string | null>>;
+    setCanEvaluate: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-function ShareScreenButton({ videoRef, streamRef, canvasRef, boardImage, setBoardImage }: Props) {
+function ShareScreenButton({ videoRef, streamRef, canvasRef, boardImage, setBoardImage, setCanEvaluate }: Props) {
   const [isSharing, setIsSharing] = useState(false);
-  const [screenshots, setScreenshots] = useState([]);
   const SCREENSHOT_INTERVAL = 5000; // 5 seconds
 
   const handleStartSharing = async () => {
@@ -86,8 +86,21 @@ function ShareScreenButton({ videoRef, streamRef, canvasRef, boardImage, setBoar
       "image/jpeg",
       0.8,
     );
+
+    changeCanEvaluate(); // Check if the server can evaluate the move after taking a screenshot
   };
-  
+  const changeCanEvaluate = async () => {
+    try {
+      const response = await fetch("http://localhost:8000/can_evaluate/", {
+        method: "POST",
+      });
+      const data = await response.json();
+      setCanEvaluate(data.can_evaluate);
+      console.log("Can evaluate:", data.can_evaluate);
+    } catch (error) {
+      console.error("Error fetching can evaluate status:", error);
+    }
+  };
 
   // Take screenshots at regular intervals while sharing
   useEffect(() => {

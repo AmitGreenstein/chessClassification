@@ -110,6 +110,14 @@ async def upload_file(file: UploadFile = File(...)):
     
     return {"fen" : board.fen(), "move": move, "board_image" : f"data:image/jpeg;base64,{cropped_b64}"}
 
+@app.post("/can_evaluate/")
+def can_evaluate():
+    global recent_move_position
+    if recent_move_position is not None:
+        return {"can_evaluate": True}
+    else:
+        return {"can_evaluate": False}
+
 # Update the board state with a new FEN notation
 @app.post("/set_board/{board_fen}")
 def set_board(board_fen: str):
