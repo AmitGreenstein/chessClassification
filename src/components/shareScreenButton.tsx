@@ -1,15 +1,20 @@
 import { useState, useEffect } from "react";
 
 interface Props {
-    videoRef: { current: HTMLVideoElement | null };
-    streamRef: { current: MediaStream | null };
-    canvasRef: { current: HTMLCanvasElement | null };
-    boardImage: string | null;
-    setBoardImage: React.Dispatch<React.SetStateAction<string | null>>;
-    setCanEvaluate: React.Dispatch<React.SetStateAction<boolean>>;
+  videoRef: { current: HTMLVideoElement | null };
+  streamRef: { current: MediaStream | null };
+  canvasRef: { current: HTMLCanvasElement | null };
+  setBoardImage: React.Dispatch<React.SetStateAction<string | null>>;
+  setCanEvaluate: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-function ShareScreenButton({ videoRef, streamRef, canvasRef, boardImage, setBoardImage, setCanEvaluate }: Props) {
+function ShareScreenButton({
+  videoRef,
+  streamRef,
+  canvasRef,
+  setBoardImage,
+  setCanEvaluate,
+}: Props) {
   const [isSharing, setIsSharing] = useState(false);
   const SCREENSHOT_INTERVAL = 5000; // 5 seconds
 
@@ -130,7 +135,7 @@ function ShareScreenButton({ videoRef, streamRef, canvasRef, boardImage, setBoar
           <button onClick={stopScreenShare}>Stop Sharing</button>
         )}
 
-        {/* Live Preview (hidden with display: 'none') */}
+        {/* Live Preview */}
         <div style={{ marginTop: "20px" }}>
           <video
             ref={videoRef}
@@ -138,18 +143,16 @@ function ShareScreenButton({ videoRef, streamRef, canvasRef, boardImage, setBoar
             playsInline
             muted
             style={{
-              width: "400px",
-              border: "1px solid #ccc",
-              display: isSharing ? "block" : "none",
+              position: "fixed",
+              top: "-9999px",
+              left: "-9999px",
+              width: "1px",
+              height: "1px",
+              opacity: 0,
+              pointerEvents: "none",
             }}
           />
         </div>
-
-        {boardImage && (
-          <div>
-            <h3>USER SHOWN BOARD</h3>
-          </div>
-        )}
 
         {/* canvas for drawing and exporting frames*/}
         <canvas id="videoCanvas" ref={canvasRef} style={{ display: "none" }} />
