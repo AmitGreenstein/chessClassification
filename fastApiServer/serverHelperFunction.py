@@ -2,6 +2,32 @@ import math
 import chess
 import base64
 
+def flip_board_fen(fen):
+    """
+    Flip the FEN notation to represent the board from the opposite perspective.
+    """
+    split_fen = fen.split(' ')
+    board_fen = split_fen[0]
+    flipped_board_fen = '/'.join(reversed(board_fen.split('/')))
+    
+    # Flip piece colors
+    flipped_board_fen = ''.join([''.join(['p' if c.isupper() else 'P' if c.islower() else c for c in row]) for row in flipped_board_fen.split('/')])
+    
+    # Update the active color
+    active_color = 'b' if split_fen[1] == 'w' else 'w'
+    
+    # Keep castling rights and en passant target square unchanged
+    castling_rights = split_fen[2]
+    en_passant_target = split_fen[3]
+    
+    # Keep halfmove clock and fullmove number unchanged
+    halfmove_clock = split_fen[4]
+    fullmove_number = split_fen[5]
+    
+    flipped_fen = f"{flipped_board_fen} {active_color} {castling_rights} {en_passant_target} {halfmove_clock} {fullmove_number}"
+    
+    return flipped_fen
+
 def get_move(past_fen, current_fen):
     """
     Get the move made between two FEN positions.
@@ -71,38 +97,19 @@ def get_win_precentage(cp: float):
     """
     return 50 + 50 * (2 / (1 + math.exp(-0.00368208 * cp)) - 1)
 
-def get_difference_in_evaluation(move, isWhite, board, stockfish):
-    """
-    Calculate the difference in evaluation before and after making a move.
-    """
-    if board is None or stockfish is None:
-        return None
-
-    # Get the current evaluation before making the move
-    stockfish.set_fen_position(board.fen())
-    evaluation = stockfish.get_evaluation()
-    expected_points = get_expected_points(evaluation, isWhite)
-
-    # Making the move on a copy of the board to evaluate the new position
-    future_board = board.copy()
-    future_board.push_uci(move)
-
-    # Get the evaluation after making the move
-    stockfish.set_fen_position(future_board.fen())
-    future_evaluation = stockfish.get_evaluation()
-    future_expected_points = get_expected_points(future_evaluation, isWhite)
-
-    if future_expected_points is None or expected_points is None:
-        return None
-
-    return abs(future_expected_points - expected_points)
   
 def get_move_classification(move, isWhite, board, stockfish):
     """
     Classify the move based on its evaluation difference.
     """
+    if board is None or stockfish is None:
+        return None
+
+    # Evaluate BEFORE the move
     stockfish.set_fen_position(board.fen())
     evaluation = stockfish.get_evaluation()
+
+    # Evaluate AFTER the move
     future_board = board.copy()
     future_board.push_uci(move)
     stockfish.set_fen_position(future_board.fen())
@@ -111,23 +118,26 @@ def get_move_classification(move, isWhite, board, stockfish):
     if evaluation['type'] == 'mate' and future_evaluation['type'] == 'mate':
         return "forced"
 
-    difference = get_difference_in_evaluation(move, isWhite, board, stockfish)
-    
-    if difference is None:
+    expected_points = get_expected_points(evaluation, isWhite)
+    future_expected_points = get_expected_points(future_evaluation, not isWhite)
+
+    if expected_points is None or future_expected_points is None:
         return None
 
-    if difference == 0:
+    loss = max(0.0, expected_points - future_expected_points)
+
+    if loss == 0:
         return "best"
-    elif difference < 0.02:
+    elif loss < 0.02:
         return "excellent"
-    elif difference < 0.05:
+    elif loss < 0.05:
         return "good"
-    elif difference < 0.1:  
+    elif loss < 0.1:  
         return "inaccuracy"
-    elif difference < 0.2:
+    elif loss < 0.2:
         return "mistake"
     else:
-        return "Blunder"
+        return "blunder"
 
 def image_to_base64(image_path):
     """
@@ -140,3 +150,29 @@ def image_to_base64(image_path):
     with open(image_path, "rb") as image_file:
         encoded_bytes = base64.b64encode(image_file.read())
         return encoded_bytes.decode("utf-8")
+
+def square_to_coordinates(square_index, image_width, is_white):
+    """
+    Convert a square index (0-63) to chessboard coordinates (e.g., 'e4').
+    Args:
+        square_index (int): The index of the square (0-63).
+        image_width (int): The width of the image.
+        is_white (bool): Whether the player is white.
+    Returns:
+        str: The chessboard coordinates corresponding to the square index.
+    """
+    rank = square_index // 8  # 0 (rank 1) to 7 (rank 8)
+    file = square_index % 8   # 0 (file a) to 7 (file h)
+
+    if is_white:
+        row = 7 - rank
+        col = file
+    else:
+        row = rank
+        col = 7 - file
+
+    square_length = image_width / 8
+    x = (col + 0.55) * square_length
+    y = (row - 0.05) * square_length
+
+    return (x, y)

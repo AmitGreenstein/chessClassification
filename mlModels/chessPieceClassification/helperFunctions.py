@@ -103,13 +103,13 @@ def get_board_from_image(img_array: np.ndarray | None,class_names: list, board_m
       # Crop the original image using the bounding box coordinates
       cropped_board = original_img[y1:y2, x1:x2]
 
-      # Encode cropped BGR image to JPEG -> Base64
-      _, buffer = cv2.imencode(".jpg", cropped_board)
-      cropped_base64 = base64.b64encode(buffer).decode("utf-8")
-
       # Resize properly with OpenCV and convert BGR -> RGB to match PIL training data
       resized_board = cv2.resize(cropped_board, (400, 400), interpolation=cv2.INTER_AREA)
       rgb_board = cv2.cvtColor(resized_board, cv2.COLOR_BGR2RGB)
+
+      # Encode resized BGR image to JPEG -> Base64
+      _, buffer = cv2.imencode(".jpg", resized_board)
+      resized_base64 = base64.b64encode(buffer).decode("utf-8")
 
       # Get the squares from the board and turn them into a tensor
       with torch.inference_mode():
@@ -127,7 +127,7 @@ def get_board_from_image(img_array: np.ndarray | None,class_names: list, board_m
         board.append(predicted_classes[i * 8 : (i + 1) * 8])
 
       # Return the FEN notation of the board
-      return Board_to_FEN(board), cropped_base64
+      return Board_to_FEN(board), resized_base64
   else:
     return None, None  # No bounding boxes detected
         

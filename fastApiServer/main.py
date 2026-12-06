@@ -7,17 +7,17 @@ import torch
 from ultralytics import YOLO
 from mlModels.chessPieceClassification.chessClassificationModel import ChessClassificationModel1
 from mlModels.chessPieceClassification.helperFunctions import get_board_from_image
-from fastApiServer.serverHelperFunction import get_move, get_new_fen, get_move_position, get_difference_in_evaluation, image_to_base64
+from fastApiServer.serverHelperFunction import get_move, get_new_fen, get_move_position, get_move_classification, image_to_base64, square_to_coordinates, flip_board_fen
 from pathlib import Path
 import chess
 import chess.engine
 from stockfish import Stockfish
 import sys
 
-project_root = Path(__file__).resolve().parent.parent
-
 # Add C:\Users\User\Desktop\projects\chessClassification to Python path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
+
+project_root = Path(__file__).resolve().parent.parent
 
 app = FastAPI()
 
@@ -66,6 +66,8 @@ board = chess.Board()
 recent_move = None
 recent_move_position = None
 isWhite = True  # True for white, False for black
+board_changed = None
+past_move_classification = None  # Initialize move_classification variable
 
 async def update_fen_using_image(file, class_names, board_model, fen_model, device):
     """
@@ -94,12 +96,16 @@ def root():
 
 @app.post("/uploadfile/")
 async def upload_file(file: UploadFile = File(...)):
-    global board, recent_move, recent_move_position
+    global past_board, board, recent_move, recent_move_position, board_changed, isWhite
     new_fen, cropped_b64 = await update_fen_using_image(file, class_names, board_model, fen_model, device)
 
     if new_fen is None:
         raise HTTPException(status_code=400, detail="No valid board detected in the image.")
 
+    # flip the board if the player is black
+    if not isWhite:
+        new_fen = flip_board_fen(new_fen)
+    
     move = get_move(board.fen(), new_fen)
 
     # if first glance at board, set the position
@@ -113,8 +119,11 @@ async def upload_file(file: UploadFile = File(...)):
         board.push_uci(move)
         recent_move = move
         recent_move_position = get_move_position(move)
+        board_changed = True
+    else:
+        board_changed = False
     
-    return {"fen" : board.fen(), "move": move, "board_image" : f"data:image/jpeg;base64,{cropped_b64}"}
+    return {"fen" : board.fen(), "move": move, "board_image" : f"data:image/jpeg;base64,{cropped_b64}", "recent_move_position" : recent_move_position}
 
 @app.post("/can_evaluate/")
 def can_evaluate():
@@ -129,30 +138,18 @@ def update_color(isWhiteFromRequest: bool):
     global isWhite
     isWhite = isWhiteFromRequest
 
-# Update the board state with a new FEN notation
-@app.post("/set_board/{board_fen}")
-def set_board(board_fen: str):
-    global board
-    board = chess.Board(board_fen)
-    return {"fen": board.fen()}
-
-@app.post("/update_board/{fen_notation}")
-def update_board(fen_notation: str):
-    global board, recent_move,  recent_move_position
-    move = get_move(board.fen(), fen_notation)
-    if move is None:
-        raise HTTPException(status_code=400, detail="Invalid move or no move made.")
-    recent_move_position = get_move_position(move)
-    recent_move = move
-    board.push_uci(move)
-    return {"fen": board.fen(), "move": move}
-
 @app.get("/get_evaluation")
 def get_evaluation():
-    global past_board, recent_move, recent_move_position, stockfish, isWhite
-    if recent_move_position is None or board is None or stockfish is None:
+    global past_board, recent_move, recent_move_position, stockfish, isWhite, board_changed, past_move_classification
+    if recent_move_position is None or board is None or stockfish is None or past_board is None or board_changed is None:
         raise HTTPException(status_code=400, detail="Cannot evaluate without a recent move and a valid board state.")
-    move_classification = get_difference_in_evaluation(recent_move, isWhite, past_board, stockfish)
-    image_path = str(project_root / "fastApiServer" / "move_classification_pictures" / f"{move_classification}.png")
-    return {"move_classification_picture" : image_to_base64(image_path), "square_to_classify" : None}
+
+    if board_changed:
+        move_classification = get_move_classification(recent_move, isWhite, past_board, stockfish)
+        past_move_classification = move_classification
+    else:
+        move_classification = past_move_classification
+    image_path = str(project_root / "MoveClassifications" / "resizedImages" / f"{move_classification}_50x.jpg")
+    x, y = square_to_coordinates(recent_move_position, 400, isWhite)  # Assuming the board image is 400x400 pixels
+    return {"move_classification_picture" : image_to_base64(image_path), "x_position" : x, "y_position" : y}
     

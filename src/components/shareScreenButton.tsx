@@ -16,7 +16,7 @@ function ShareScreenButton({
   setCanEvaluate,
 }: Props) {
   const [isSharing, setIsSharing] = useState(false);
-  const SCREENSHOT_INTERVAL = 5000; // 5 seconds
+  const SCREENSHOT_INTERVAL = 2000; // 2 seconds
 
   const handleStartSharing = async () => {
     try {
@@ -32,6 +32,7 @@ function ShareScreenButton({
       // Set the video element's srcObject to the stream
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
+        await videoRef.current.play()
       }
       setIsSharing(true);
 
@@ -87,24 +88,13 @@ function ShareScreenButton({
         const data = await response.json();
         data.fen && console.log("Updated FEN from server:", data.fen);
         data.board_image && setBoardImage(data.board_image);
+        if (data.recent_move_position !== null && data.recent_move_position !== undefined) {
+          setCanEvaluate(true);
+        }
       },
       "image/jpeg",
       0.8,
     );
-
-    changeCanEvaluate(); // Check if the server can evaluate the move after taking a screenshot
-  };
-  const changeCanEvaluate = async () => {
-    try {
-      const response = await fetch("http://localhost:8000/can_evaluate/", {
-        method: "POST",
-      });
-      const data = await response.json();
-      setCanEvaluate(data.can_evaluate);
-      console.log("Can evaluate:", data.can_evaluate);
-    } catch (error) {
-      console.error("Error fetching can evaluate status:", error);
-    }
   };
 
   // Take screenshots at regular intervals while sharing
@@ -144,11 +134,11 @@ function ShareScreenButton({
             muted
             style={{
               position: "fixed",
-              top: "-9999px",
-              left: "-9999px",
+              top: 0,
+              left: 0,
               width: "1px",
               height: "1px",
-              opacity: 0,
+              opacity: 0.01,
               pointerEvents: "none",
             }}
           />

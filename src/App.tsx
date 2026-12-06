@@ -13,7 +13,7 @@ function App() {
   return (
     <>
       <div>
-        <ShareScreenButton videoRef={videoRef} streamRef={streamRef} canvasRef={canvasRef} boardImage={boardImage} setBoardImage={setBoardImage} setCanEvaluate={setCanEvaluate} />
+        <ShareScreenButton videoRef={videoRef} streamRef={streamRef} canvasRef={canvasRef} setBoardImage={setBoardImage} setCanEvaluate={setCanEvaluate} />
         <PipVideoBoard boardImage={boardImage} canEvaluate={canEvaluate} />
       </div>
     </>

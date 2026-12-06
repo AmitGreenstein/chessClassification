@@ -39,23 +39,42 @@ function PipVideoBoard({ boardImage, canEvaluate }: Props) {
 
     const canvas = evaluationCanvasRef.current;
     const ctx = canvas.getContext("2d");
-
     if (!ctx) return;
 
     const img = new Image();
-    img.onload = () => {
-      // Match canvas resolution to the cropped board image
-      canvas.width = img.width;
-      canvas.height = img.height;
+    img.onload = async () => {
+      if (!canEvaluate) {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        return;
+      }
 
-      // Paint the Base64 board image onto the canvas
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0);
+      const response = await fetch("http://localhost:8000/get_evaluation");
+      if (!response.ok) return;
+
+      const data = await response.json();
+      if (!data.move_classification_picture) return;
+
+      const icon = new Image();
+      icon.onload = () => {
+        // Paint BOTH board and badge together in the exact same frame (zero flicker!)
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+
+        const badgeSize = canvas.width / 16;
+        ctx.drawImage(icon, data.x_position, data.y_position, badgeSize, badgeSize);
+      };
+
+      icon.src = data.move_classification_picture.startsWith("data:")
+        ? data.move_classification_picture
+        : `data:image/png;base64,${data.move_classification_picture}`;
     };
 
-    // Assigning the Base64 string directly works natively
     img.src = boardImage;
-  }, [boardImage]);
+  }, [boardImage, canEvaluate]);
+
 
   return (
     <>
