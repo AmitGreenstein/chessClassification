@@ -158,7 +158,7 @@ def get_evaluation():
         past_move_classification = move_classification
     else:
         move_classification = past_move_classification
-    image_path = str(project_root / "MoveClassifications" / "resizedImages" / f"{move_classification}_50x.jpg")
+    image_path = str(project_root / "MoveClassifications" / "resizedImages" / f"{move_classification}_50x.png")
     x, y = square_to_coordinates(recent_move_position, 400, isWhite)  # Assuming the board image is 400x400 pixels
     return {"move_classification_picture" : image_to_base64(image_path), "x_position" : x, "y_position" : y}
     
