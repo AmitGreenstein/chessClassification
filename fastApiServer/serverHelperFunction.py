@@ -2,6 +2,14 @@ import math
 import chess
 import base64
 
+def change_turn(fen):
+    split_fen = fen.split(' ')
+
+    # change the active color
+    split_fen[1] = 'b' if split_fen[1] == 'w' else 'w'
+    
+    return ' '.join(split_fen)
+
 def flip_board_fen(fen):
     """
     Flip the FEN notation to represent the board from the opposite perspective.
@@ -11,10 +19,10 @@ def flip_board_fen(fen):
     flipped_board_fen = '/'.join(reversed(board_fen.split('/')))
     
     # Flip piece colors
-    flipped_board_fen = ''.join([''.join(['p' if c.isupper() else 'P' if c.islower() else c for c in row]) for row in flipped_board_fen.split('/')])
+    flipped_board_fen = '/'.join([row[::-1] for row in flipped_board_fen.split('/')])
     
     # Update the active color
-    active_color = 'b' if split_fen[1] == 'w' else 'w'
+    active_color = split_fen[1]
     
     # Keep castling rights and en passant target square unchanged
     castling_rights = split_fen[2]
@@ -60,7 +68,6 @@ def get_new_fen(past_fen, board_fen):
     new_fen = ' '.join(split_fen)
     return new_fen
 
-
 def get_move_position(move):
     # Get the square index from the move
     square = chess.parse_square(move[2:4])
@@ -96,14 +103,17 @@ def get_win_precentage(cp: float):
         cp (float): The centipawn evaluation.
     """
     return 50 + 50 * (2 / (1 + math.exp(-0.00368208 * cp)) - 1)
-
   
 def get_move_classification(move, isWhite, board, stockfish):
     """
     Classify the move based on its evaluation difference.
     """
+
     if board is None or stockfish is None:
         return None
+
+    # The player who made the move
+    mover_is_white = board.turn == chess.WHITE
 
     # Evaluate BEFORE the move
     stockfish.set_fen_position(board.fen())
@@ -112,19 +122,30 @@ def get_move_classification(move, isWhite, board, stockfish):
     # Evaluate AFTER the move
     future_board = board.copy()
     future_board.push_uci(move)
+
     stockfish.set_fen_position(future_board.fen())
     future_evaluation = stockfish.get_evaluation()
+
+    # Debugging
+    print("Player is white:", mover_is_white)
+    print("Evaluation before:", evaluation)
+    print("Evaluation after:", future_evaluation)
 
     if evaluation['type'] == 'mate' and future_evaluation['type'] == 'mate':
         return "forced"
 
-    expected_points = get_expected_points(evaluation, isWhite)
-    future_expected_points = get_expected_points(future_evaluation, not isWhite)
+    # Both evaluations are now from White's perspective
+    expected_points = get_expected_points(evaluation, mover_is_white)
+    future_expected_points = get_expected_points(future_evaluation, mover_is_white)
 
     if expected_points is None or future_expected_points is None:
         return None
 
     loss = max(0.0, expected_points - future_expected_points)
+
+    print("Expected points before:", expected_points)
+    print("Expected points after:", future_expected_points)
+    print("Loss:", loss)
 
     if loss == 0:
         return "best"
@@ -132,7 +153,7 @@ def get_move_classification(move, isWhite, board, stockfish):
         return "excellent"
     elif loss < 0.05:
         return "good"
-    elif loss < 0.1:  
+    elif loss < 0.1:
         return "inaccuracy"
     elif loss < 0.2:
         return "mistake"

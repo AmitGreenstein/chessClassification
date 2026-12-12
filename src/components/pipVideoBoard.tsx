@@ -4,8 +4,8 @@ interface Props {
   boardImage: string | null;
   canEvaluate: boolean;
 }
+
 function PipVideoBoard({ boardImage, canEvaluate }: Props) {
-  // move evaluation refs
   const evaluationCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const pipVideoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -22,13 +22,11 @@ function PipVideoBoard({ boardImage, canEvaluate }: Props) {
     }
   };
 
-  // set up the pip video to stream the evaluation canvas
   useEffect(() => {
     const canvas = evaluationCanvasRef.current;
     const video = pipVideoRef.current;
     if (!canvas || !video) return;
 
-    // stream the canvas at 10fps
     const stream = canvas.captureStream(10);
     video.srcObject = stream;
     video.play().catch(() => {});
@@ -58,13 +56,18 @@ function PipVideoBoard({ boardImage, canEvaluate }: Props) {
 
       const icon = new Image();
       icon.onload = () => {
-        // Paint BOTH board and badge together in the exact same frame (zero flicker!)
         canvas.width = img.width;
         canvas.height = img.height;
         ctx.drawImage(img, 0, 0);
 
         const badgeSize = canvas.width / 16;
-        ctx.drawImage(icon, data.x_position, data.y_position, badgeSize, badgeSize);
+        ctx.drawImage(
+          icon,
+          data.x_position,
+          data.y_position,
+          badgeSize,
+          badgeSize,
+        );
       };
 
       icon.src = data.move_classification_picture.startsWith("data:")
@@ -75,16 +78,16 @@ function PipVideoBoard({ boardImage, canEvaluate }: Props) {
     img.src = boardImage;
   }, [boardImage, canEvaluate]);
 
-
   return (
     <>
       {canEvaluate && (
-        <button onClick={handleVideoPip} style={{ marginTop: "10px" }}>
-          start evaluation
-        </button>
+        <div className="action-row">
+          <button className="btn btn-outline-gold" onClick={handleVideoPip}>
+            <span>⧉</span> Launch Floating Evaluation (PiP)
+          </button>
+        </div>
       )}
 
-      {/* canvas for showing the user their move's accuracy */}
       <canvas
         id="evaluationCanvas"
         ref={evaluationCanvasRef}

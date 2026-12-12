@@ -7,7 +7,7 @@ import torch
 from ultralytics import YOLO
 from mlModels.chessPieceClassification.chessClassificationModel import ChessClassificationModel1
 from mlModels.chessPieceClassification.helperFunctions import get_board_from_image
-from fastApiServer.serverHelperFunction import get_move, get_new_fen, get_move_position, get_move_classification, image_to_base64, square_to_coordinates, flip_board_fen
+from fastApiServer.serverHelperFunction import get_move, get_new_fen, get_move_position, get_move_classification, image_to_base64, square_to_coordinates, flip_board_fen, change_turn
 from pathlib import Path
 import chess
 import chess.engine
@@ -59,8 +59,10 @@ ENGINE_PATH = str(project_root / "fastApiServer" / "stockfish-windows-x86-64-uni
 stockfish = Stockfish(ENGINE_PATH)
 stockfish.set_depth(20)
 stockfish.set_skill_level(20)
+stockfish.set_turn_perspective(False)
 
 # Initalize an empty chess board
+board_initialized = False
 past_board = chess.Board()
 board = chess.Board()
 recent_move = None
@@ -96,7 +98,7 @@ def root():
 
 @app.post("/uploadfile/")
 async def upload_file(file: UploadFile = File(...)):
-    global past_board, board, recent_move, recent_move_position, board_changed, isWhite
+    global board_initialized, past_board, board, recent_move, recent_move_position, board_changed, isWhite
     new_fen, cropped_b64 = await update_fen_using_image(file, class_names, board_model, fen_model, device)
 
     if new_fen is None:
@@ -110,8 +112,14 @@ async def upload_file(file: UploadFile = File(...)):
 
     # if first glance at board, set the position
     if move is None and recent_move_position is None:
-        board = chess.Board(new_fen)
-        past_board = chess.Board(new_fen)
+        if not board_initialized:
+            if not isWhite:
+                new_fen = change_turn(new_fen)
+            board_initialized = True
+            board_changed = False
+            board = chess.Board(new_fen)
+            past_board = chess.Board(new_fen)
+        
 
     # if a move was detected, update the board state
     if move is not None:
@@ -137,6 +145,7 @@ def can_evaluate():
 def update_color(isWhiteFromRequest: bool):
     global isWhite
     isWhite = isWhiteFromRequest
+    return {"isWhite": isWhite}
 
 @app.get("/get_evaluation")
 def get_evaluation():

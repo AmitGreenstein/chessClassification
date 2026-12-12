@@ -6,6 +6,8 @@ interface Props {
   canvasRef: { current: HTMLCanvasElement | null };
   setBoardImage: React.Dispatch<React.SetStateAction<string | null>>;
   setCanEvaluate: React.Dispatch<React.SetStateAction<boolean>>;
+  isSharing: boolean;
+  setIsSharing: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 function ShareScreenButton({
@@ -14,29 +16,27 @@ function ShareScreenButton({
   canvasRef,
   setBoardImage,
   setCanEvaluate,
+  isSharing,
+  setIsSharing,
 }: Props) {
-  const [isSharing, setIsSharing] = useState(false);
-  const SCREENSHOT_INTERVAL = 2000; // 2 seconds
+  const [selectedColor, setSelectedColor] = useState("white");
+  const SCREENSHOT_INTERVAL = 2000;
 
   const handleStartSharing = async () => {
     try {
-      // Start screen sharing
       const stream = await navigator.mediaDevices.getDisplayMedia({
         video: true,
         audio: false,
       });
 
-      // Set the stream to the video element
       streamRef.current = stream;
 
-      // Set the video element's srcObject to the stream
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        await videoRef.current.play()
+        await videoRef.current.play();
       }
       setIsSharing(true);
 
-      // Cancel the screen sharing when the user stops sharing
       stream.getVideoTracks()[0].onended = () => {
         stopScreenShare();
       };
@@ -44,6 +44,7 @@ function ShareScreenButton({
       console.error("Screen share cancelled or failed:", error);
     }
   };
+
   const stopScreenShare = () => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
@@ -54,11 +55,11 @@ function ShareScreenButton({
     }
     setIsSharing(false);
   };
+
   const handleTakeScreenshot = () => {
     const video = videoRef.current;
     const canvas = canvasRef.current;
 
-    // escape if video or canvas is not available or if the video isnt loaded
     if (!video || !canvas || video.videoWidth === 0) {
       return;
     }
@@ -69,7 +70,6 @@ function ShareScreenButton({
     const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-    // Convert directly to a file Blob and send to your API
     canvas.toBlob(
       async (blob) => {
         if (!blob) return;
@@ -84,11 +84,13 @@ function ShareScreenButton({
         if (!response.ok) {
           throw new Error(`Server error: ${response.status}`);
         }
-        // 3. Unpack the JSON dictionary returned by FastAPI
         const data = await response.json();
         data.fen && console.log("Updated FEN from server:", data.fen);
         data.board_image && setBoardImage(data.board_image);
-        if (data.recent_move_position !== null && data.recent_move_position !== undefined) {
+        if (
+          data.recent_move_position !== null &&
+          data.recent_move_position !== undefined
+        ) {
           setCanEvaluate(true);
         }
       },
@@ -97,12 +99,16 @@ function ShareScreenButton({
     );
   };
 
-  // Take screenshots at regular intervals while sharing
+  const updateUserTeam = async (color: string) => {
+    setSelectedColor(color);
+    const team = color === "white";
+    await fetch(`http://localhost:8000/update_color/${team}`, {
+      method: "POST",
+    });
+  };
+
   useEffect(() => {
-    // check if the user is sharing the screen, if not, stop the screen share
-    if (!isSharing) {
-      return;
-    }
+    if (!isSharing) return;
 
     const interval = setInterval(() => {
       handleTakeScreenshot();
@@ -111,43 +117,65 @@ function ShareScreenButton({
     return () => clearInterval(interval);
   }, [isSharing]);
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => stopScreenShare();
   }, []);
 
   return (
-    <>
-      <div>
-        {!isSharing ? (
-          <button onClick={handleStartSharing}>Start Screen Share</button>
-        ) : (
-          <button onClick={stopScreenShare}>Stop Sharing</button>
-        )}
-
-        {/* Live Preview */}
-        <div style={{ marginTop: "20px" }}>
-          <video
-            ref={videoRef}
-            autoPlay
-            playsInline
-            muted
-            style={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              width: "1px",
-              height: "1px",
-              opacity: 0.01,
-              pointerEvents: "none",
-            }}
-          />
+    <div className="controls-grid">
+      <div className="control-group">
+        <span className="control-label">Screen Capture</span>
+        <div>
+          {!isSharing ? (
+            <button className="btn btn-gold" onClick={handleStartSharing}>
+              <span>▶</span> Start Screen Share
+            </button>
+          ) : (
+            <button className="btn btn-danger" onClick={stopScreenShare}>
+              <span>■</span> Stop Sharing
+            </button>
+          )}
         </div>
-
-        {/* canvas for drawing and exporting frames*/}
-        <canvas id="videoCanvas" ref={canvasRef} style={{ display: "none" }} />
       </div>
-    </>
+
+      <div className="control-group">
+        <span className="control-label">Playing As</span>
+        <div className="team-toggle" role="group" aria-label="Piece color">
+          <button
+            type="button"
+            className={`team-btn ${selectedColor === "white" ? "active" : ""}`}
+            onClick={() => updateUserTeam("white")}
+          >
+            ♔ White
+          </button>
+          <button
+            type="button"
+            className={`team-btn ${selectedColor === "black" ? "active" : ""}`}
+            onClick={() => updateUserTeam("black")}
+          >
+            ♚ Black
+          </button>
+        </div>
+      </div>
+
+      {/* Hidden capture elements */}
+      <video
+        ref={videoRef}
+        autoPlay
+        playsInline
+        muted
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          width: "1px",
+          height: "1px",
+          opacity: 0.01,
+          pointerEvents: "none",
+        }}
+      />
+      <canvas id="videoCanvas" ref={canvasRef} style={{ display: "none" }} />
+    </div>
   );
 }
 
