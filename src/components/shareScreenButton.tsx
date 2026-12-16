@@ -20,7 +20,13 @@ function ShareScreenButton({
   setIsSharing,
 }: Props) {
   const [selectedColor, setSelectedColor] = useState("white");
-  const SCREENSHOT_INTERVAL = 2000;
+  const [stockfishDepth, setStockfishDepth] = useState(16);
+  const SCREENSHOT_INTERVAL = 500;
+
+  const MIN_DEPTH = 10;
+  const MAX_DEPTH = 24;
+  const depthPercent =
+    ((stockfishDepth - MIN_DEPTH) / (MAX_DEPTH - MIN_DEPTH)) * 100;
 
   const handleStartSharing = async () => {
     try {
@@ -107,6 +113,12 @@ function ShareScreenButton({
     });
   };
 
+  const commitStockfishDepth = async (depth: number) => {
+    await fetch(`http://localhost:8000/update_stockfish_depth/${depth}`, {
+      method: "POST",
+    });
+  };
+
   useEffect(() => {
     if (!isSharing) return;
 
@@ -155,6 +167,38 @@ function ShareScreenButton({
           >
             ♚ Black
           </button>
+        </div>
+      </div>
+
+      {/* Stockfish Depth Control */}
+      <div className="control-group full-width">
+        <div className="slider-header">
+          <label htmlFor="stockfish_depth" className="control-label">
+            Stockfish Engine Depth
+          </label>
+          <span className="depth-badge">Depth {stockfishDepth}</span>
+        </div>
+
+        <input
+          type="range"
+          id="stockfish_depth"
+          className="depth-slider"
+          min={MIN_DEPTH}
+          max={MAX_DEPTH}
+          value={stockfishDepth}
+          onChange={(e) => setStockfishDepth(Number(e.target.value))}
+          onMouseUp={() => commitStockfishDepth(stockfishDepth)}
+          onTouchEnd={() => commitStockfishDepth(stockfishDepth)}
+          onKeyUp={() => commitStockfishDepth(stockfishDepth)}
+          style={{
+            background: `linear-gradient(to right, var(--gold-primary) 0%, var(--gold-primary) ${depthPercent}%, #2a2a32 ${depthPercent}%, #2a2a32 100%)`,
+          }}
+        />
+
+        <div className="slider-scale">
+          <span>10 (Fast)</span>
+          <span>16 (Balanced)</span>
+          <span>24 (Deep)</span>
         </div>
       </div>
 

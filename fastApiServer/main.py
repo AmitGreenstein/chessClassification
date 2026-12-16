@@ -147,6 +147,13 @@ def update_color(isWhiteFromRequest: bool):
     isWhite = isWhiteFromRequest
     return {"isWhite": isWhite}
 
+@app.post("/update_stockfish_depth/{depth}")
+def update_stockfish_depth(depth: int):
+    global stockfish
+    stockfish.set_depth(depth)
+    return {"depth" : depth}
+    
+
 @app.get("/get_evaluation")
 def get_evaluation():
     global past_board, recent_move, recent_move_position, stockfish, isWhite, board_changed, past_move_classification
