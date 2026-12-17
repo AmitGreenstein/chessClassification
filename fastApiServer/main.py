@@ -10,11 +10,9 @@ from mlModels.chessPieceClassification.helperFunctions import get_board_from_ima
 from fastApiServer.serverHelperFunction import get_move, get_new_fen, get_move_position, get_move_classification, image_to_base64, square_to_coordinates, flip_board_fen, change_turn
 from pathlib import Path
 import chess
-import chess.engine
 from stockfish import Stockfish
 import sys
 
-# Add C:\Users\User\Desktop\projects\chessClassification to Python path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 project_root = Path(__file__).resolve().parent.parent
@@ -55,9 +53,8 @@ fen_model.load_state_dict(
 
 # Load the chess engine
 ENGINE_PATH = str(project_root / "fastApiServer" / "stockfish-windows-x86-64-universal.exe")
-#engine = chess.engine.SimpleEngine.popen_uci(ENGINE_PATH)
 stockfish = Stockfish(ENGINE_PATH)
-stockfish.set_depth(20)
+stockfish.set_depth(16)
 stockfish.set_skill_level(20)
 stockfish.set_turn_perspective(False)
 

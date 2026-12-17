@@ -28,15 +28,20 @@ function ShareScreenButton({
   const depthPercent =
     ((stockfishDepth - MIN_DEPTH) / (MAX_DEPTH - MIN_DEPTH)) * 100;
 
+  type DisplayTrackConstraints = MediaTrackConstraints & {
+    cursor?: "always" | "motion" | "never";
+  };
+
   const handleStartSharing = async () => {
     try {
       const stream = await navigator.mediaDevices.getDisplayMedia({
-        video: true,
+        video: {
+          cursor: "never",
+        } as DisplayTrackConstraints,
         audio: false,
       });
 
       streamRef.current = stream;
-
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play();
